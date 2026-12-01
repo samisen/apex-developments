@@ -1270,5 +1270,8 @@
   "area.nyang-nyang.life.nightlife": "Absolument aucune, et c’est pour cela qu’on construit ici.",
   "area.nyang-nyang.life.schools": "Rien sur la péninsule ; les écoles internationales sont à environ une heure au nord.",
   "area.nyang-nyang.life.health": "Cliniques à Ungasan et Jimbaran ; BIMC Nusa Dua est l’hôpital le plus proche.",
-  "area.nyang-nyang.life.hotels": "Presque aucun pour l’instant. Les falaises sont encore largement vides : c’est l’opportunité et le risque."
+  "area.nyang-nyang.life.hotels": "Presque aucun pour l’instant. Les falaises sont encore largement vides : c’est l’opportunité et le risque.",
+  "design.view.drafting": "Dessin technique",
+  "design.view.classic": "Classique",
+  "design.view.label": "Style du dessin"
 }

@@ -33,6 +33,7 @@ import {
 import { I18nService, TranslatePipe, TranslateParams } from '../../core/i18n';
 import { WhatsappService } from '../../core/whatsapp.service';
 import { TrackerService } from '../../core/analytics/tracker.service';
+import { DrawStyle, axes, chainDims, furniture } from './drafting';
 import { CatalogService } from '../../core/catalog.service';
 import { usd } from '../../core/format';
 import { AreaId } from '../../core/models';
@@ -72,6 +73,8 @@ interface Dimension {
   text: string;
 }
 
+const STYLE_KEY = 'apex-plan-style';
+
 interface Door {
   x: number;
   y: number;
@@ -99,7 +102,8 @@ interface Door {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './design.html',
-  styleUrl: './design.css',
+  // the drafting view's sheet styles live apart, so each file stays in budget
+  styleUrls: ['./design.css', './drafting.css'],
 })
 export class DesignPage {
   private readonly catalog = inject(CatalogService);
@@ -473,6 +477,80 @@ export class DesignPage {
     const w = Math.min(16, s.w - 3);
     return { x: s.minX + s.w - w - 1.2, y: s.minY + s.h - 6.4, w, h: 5.6 };
   });
+
+  /* ------------------------------------------------------ drawing style --- */
+
+  /**
+   * Two ways to dress the same drawing. "Drafting" is the CAD sheet the
+   * client asked for — layer colours, poché walls, chained dimensions, axes
+   * and furniture blocks; "Classic" is the original, kept so the two can be
+   * compared. Both read the same plan, so no figure differs between them.
+   */
+  readonly drawStyle = signal<DrawStyle>(this.storedStyle());
+  readonly drafting = computed(() => this.drawStyle() === 'drafting');
+  readonly styleViewOptions = computed<NzSegmentedOption[]>(() => {
+    this.i18n.version();
+    return [
+      { label: this.i18n.t('design.view.drafting'), value: 'drafting' },
+      { label: this.i18n.t('design.view.classic'), value: 'classic' },
+    ];
+  });
+
+  setDrawStyle(value: string | number): void {
+    const style: DrawStyle = value === 'classic' ? 'classic' : 'drafting';
+    this.drawStyle.set(style);
+    this.cursor.set(null);
+    try {
+      this.doc.defaultView?.localStorage.setItem(STYLE_KEY, style);
+    } catch {
+      /* not remembered */
+    }
+  }
+
+  private storedStyle(): DrawStyle {
+    try {
+      return this.doc.defaultView?.localStorage.getItem(STYLE_KEY) === 'classic' ? 'classic' : 'drafting';
+    } catch {
+      return 'drafting';
+    }
+  }
+
+  readonly chainDims = computed(() => chainDims(this.visiblePlan(), this.buildingBox()));
+  readonly axes = computed(() => axes(this.visiblePlan(), this.buildingBox()));
+  readonly furniture = computed(() => furniture(this.visiblePlan()));
+
+  /** The cursor in plan metres, measured from the building's corner, as CAD reads it out. */
+  readonly cursor = signal<{ x: number; y: number } | null>(null);
+  private readonly planSvg = viewChild<ElementRef<SVGSVGElement>>('planSvg');
+
+  onPlanMove(e: PointerEvent): void {
+    if (!this.drafting() || e.pointerType === 'touch') return;
+    const svg = this.planSvg()?.nativeElement;
+    const ctm = svg?.getScreenCTM();
+    if (!svg || !ctm) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    this.cursor.set({ x: p.x, y: p.y });
+  }
+
+  onPlanLeave(): void {
+    this.cursor.set(null);
+  }
+
+  readonly cursorText = computed(() => {
+    const c = this.cursor();
+    const box = this.buildingBox();
+    if (!c) return '';
+    const ox = box?.x ?? 0;
+    const oy = box?.y ?? 0;
+    return `X ${(c.x - ox).toFixed(2)}   Y ${(oy + (box?.h ?? 0) - c.y).toFixed(2)}`;
+  });
+
+  /** A dimension's figures, one per segment of a chain. */
+  chainSegments(stops: number[]): { a: number; b: number; mid: number; text: string }[] {
+    return stops.slice(1).map((b, i) => ({ a: stops[i], b, mid: (stops[i] + b) / 2, text: (b - stops[i]).toFixed(2) }));
+  }
+
+  readonly today = new Date().toISOString().slice(0, 10);
 
   roomArea(room: PlanRoom): string { return `${(room.w * room.h).toFixed(1)} m²`; }
 

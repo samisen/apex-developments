@@ -1270,5 +1270,8 @@
   "area.nyang-nyang.life.nightlife": "None whatsoever, which is why people build here.",
   "area.nyang-nyang.life.schools": "Nothing on the peninsula; the international schools are around an hour north.",
   "area.nyang-nyang.life.health": "Clinics in Ungasan and Jimbaran; BIMC Nusa Dua is the nearest hospital.",
-  "area.nyang-nyang.life.hotels": "Almost none yet. The clifftops are mostly still empty, which is the opportunity and the risk."
+  "area.nyang-nyang.life.hotels": "Almost none yet. The clifftops are mostly still empty, which is the opportunity and the risk.",
+  "design.view.drafting": "Drafting",
+  "design.view.classic": "Classic",
+  "design.view.label": "Drawing style"
 }

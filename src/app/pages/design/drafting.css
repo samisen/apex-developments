@@ -1,0 +1,175 @@
+/* ============ drafting view ============
+   The same drawing dressed as a CAD sheet. Every colour is a layer token, set
+   once per theme: on the light site it reads as a plotted sheet on white
+   paper, on the dark site as model space. Nothing here touches the classic
+   view, which keeps every rule above. */
+
+.ed-view {
+  display: flex;
+  justify-content: center;
+  padding: 12px 16px 0;
+  flex: none;
+  position: relative;
+  z-index: 2;
+}
+@media (min-width: 1000px) { .ed-view { padding-top: 16px; } }
+
+.ed-canvas.is-drafting {
+  --cad-bg: #e8ebef;
+  --cad-sheet: #ffffff;
+  --cad-frame: #1f2937;
+  --cad-grid: #eef1f5;
+  --cad-grid-major: #dde3ea;
+  --cad-wall: #111827;
+  --cad-part: #374151;
+  --cad-text: #111827;
+  --cad-text-2: #4b5563;
+  --cad-area: #0f766e;
+  --cad-dim: #0369a1;
+  --cad-axis: #dc2626;
+  --cad-door: #b45309;
+  --cad-water: #0284c7;
+  --cad-wood: #92400e;
+  --cad-furn: #64748b;
+  --cad-tile: #e5e7eb;
+  --cad-cross: #111827;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, #ffffff 70%, transparent), transparent 70%),
+    var(--cad-bg);
+}
+:host-context(html[data-theme='dark']) .ed-canvas.is-drafting {
+  --cad-bg: #070b10;
+  --cad-sheet: #0e1621;
+  --cad-frame: #3b4a5e;
+  --cad-grid: #131e2b;
+  --cad-grid-major: #1c2a3b;
+  --cad-wall: #f1f5f9;
+  --cad-part: #94a3b8;
+  --cad-text: #e2e8f0;
+  --cad-text-2: #94a3b8;
+  --cad-area: #5eead4;
+  --cad-dim: #38bdf8;
+  --cad-axis: #f87171;
+  --cad-door: #fbbf24;
+  --cad-water: #38bdf8;
+  --cad-wood: #d6a65a;
+  --cad-furn: #7b8ca3;
+  --cad-tile: #1a2534;
+  --cad-cross: #e2e8f0;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, #1e3a5f 35%, transparent), transparent 70%),
+    var(--cad-bg);
+}
+
+.cad.is-drafting {
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .18));
+  cursor: none;
+}
+@media (hover: none) { .cad.is-drafting { cursor: auto; } }
+
+.is-drafting .sheet { fill: var(--cad-sheet); }
+.is-drafting .frame { stroke: var(--cad-frame); stroke-width: .06; }
+.is-drafting .grid-line { stroke: var(--cad-grid); stroke-width: .025; }
+.is-drafting .grid-major { fill: none; stroke: var(--cad-grid-major); stroke-width: .04; }
+.is-drafting .ghost { stroke: var(--cad-text-2); opacity: .45; }
+
+/* rooms: partitions, no tint — the furniture says what a room is */
+.cad.is-drafting .room rect { fill: transparent; stroke: var(--cad-part); stroke-width: .09; }
+.cad.is-drafting .kind-pool rect { fill: color-mix(in srgb, var(--cad-water) 14%, transparent); stroke: var(--cad-water); stroke-width: .08; }
+.cad.is-drafting .kind-deck rect, .cad.is-drafting .kind-outdoor rect {
+  fill: transparent; stroke: var(--cad-wood); stroke-width: .05; stroke-dasharray: .35 .18 .06 .18;
+}
+.cad.is-drafting .room rect.finish { stroke: none; }
+.is-drafting .board-line { stroke: color-mix(in srgb, var(--cad-wood) 32%, transparent); stroke-width: .012; }
+.is-drafting .tile-line { fill: none; stroke: var(--cad-tile); stroke-width: .02; }
+.is-drafting .water-line { stroke: color-mix(in srgb, var(--cad-water) 45%, transparent); stroke-width: .04; }
+
+/* text: technical capitals, with a halo in the sheet colour so it reads over linework */
+.cad.is-drafting text {
+  font-family: var(--mono);
+  paint-order: stroke;
+  stroke: var(--cad-sheet);
+  stroke-width: .16px;
+  stroke-linejoin: round;
+}
+.cad.is-drafting .room-label { fill: var(--cad-text); font-size: .44px; font-weight: 600; text-transform: uppercase; letter-spacing: .05px; }
+.cad.is-drafting .room.is-narrow .room-label { font-size: .34px; }
+.cad.is-drafting .room-area { fill: var(--cad-area); font-size: .38px; font-weight: 600; }
+.cad.is-drafting .room-sub { fill: var(--cad-text-2); font-size: .32px; text-transform: uppercase; letter-spacing: .03px; }
+.cad.is-drafting .kind-deck text, .cad.is-drafting .kind-outdoor text { fill: var(--cad-wood); }
+.cad.is-drafting .kind-pool text { fill: var(--cad-water); }
+
+/* walls: poché between an outer and an inner face */
+.is-drafting .walls-cad .poche { fill: none; stroke: url(#cad-poche); stroke-width: .3; }
+.is-drafting .walls-cad .face { fill: none; stroke: var(--cad-wall); stroke-width: .045; }
+.is-drafting .poche-bg { fill: var(--cad-sheet); }
+.is-drafting .poche-line { stroke: var(--cad-wall); stroke-width: .035; }
+
+.is-drafting .door-gap { stroke: var(--cad-sheet); stroke-width: .2; }
+.is-drafting .door-swing { stroke: var(--cad-door); stroke-width: .035; stroke-dasharray: .12 .08; }
+.is-drafting .door-leaf { fill: none; stroke: var(--cad-door); stroke-width: .07; }
+
+.furniture rect, .furniture circle, .furniture ellipse, .furniture line {
+  fill: none; stroke: var(--cad-furn); stroke-width: .035;
+}
+.furniture .fine { stroke-width: .022; }
+.furniture .dashed { stroke-dasharray: .14 .1; }
+
+/* dimensions: architectural ticks instead of end bars */
+.cad.is-drafting .dim line { stroke: var(--cad-dim); stroke-width: .03; }
+.cad.is-drafting .dim .ext { stroke-width: .025; }
+.cad.is-drafting .dim .tick { stroke-width: .06; }
+.cad.is-drafting .dim text { fill: var(--cad-dim); font-size: .42px; font-weight: 600; }
+.cad.is-drafting .dim.chain text { font-size: .34px; }
+
+.axis line { stroke: var(--cad-axis); stroke-width: .02; stroke-dasharray: .9 .2 .1 .2; opacity: .6; }
+.axis circle { fill: var(--cad-sheet); stroke: var(--cad-axis); stroke-width: .04; }
+.cad.is-drafting .axis text { fill: var(--cad-axis); font-size: .42px; font-weight: 700; dominant-baseline: central; stroke-width: 0; }
+
+.cad.is-drafting .compass path { stroke: var(--cad-text); stroke-width: .07; }
+.cad.is-drafting .compass text { fill: var(--cad-text); }
+.cad.is-drafting .scalebar text { fill: var(--cad-text-2); }
+.cad.is-drafting .sb-dark { fill: var(--cad-text); }
+.cad.is-drafting .sb-light { stroke: var(--cad-text); }
+
+.cad.is-drafting .titleblock rect { fill: var(--cad-sheet); stroke: var(--cad-frame); stroke-width: .06; }
+.cad.is-drafting .titleblock line { stroke: var(--cad-frame); stroke-width: .04; }
+.cad.is-drafting .titleblock text { fill: var(--cad-text-2); }
+.cad.is-drafting .tb-brand { fill: var(--cad-text); letter-spacing: .04px; text-transform: uppercase; font-size: .56px; }
+.cad.is-drafting .tb-val { fill: var(--cad-text); text-transform: uppercase; font-size: .62px; }
+.cad.is-drafting .tb-key, .cad.is-drafting .tb-meta { text-transform: uppercase; }
+.cad.is-drafting .tb-sheet { fill: var(--cad-dim); font-size: .36px; font-weight: 600; letter-spacing: .06px; }
+
+.crosshair line { stroke: var(--cad-cross); stroke-width: .02; opacity: .55; }
+.crosshair rect { fill: none; stroke: var(--cad-cross); stroke-width: .04; }
+
+.ed-coords {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 3;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font: 600 11.5px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: .04em;
+  white-space: pre;
+  color: var(--cad-dim);
+  background: color-mix(in srgb, var(--cad-sheet) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cad-frame) 40%, transparent);
+  pointer-events: none;
+}
+@media (max-width: 999px) { .ed-coords { display: none; } }
+
+.is-drafting .ed-status {
+  background: var(--cad-sheet);
+  border-color: color-mix(in srgb, var(--cad-frame) 35%, transparent);
+  color: var(--cad-text-2);
+}
+.is-drafting .ed-status strong { color: var(--cad-text); }
+.is-drafting .ed-status-sub { color: var(--cad-text-2); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cad.is-drafting .furniture { animation: cad-fade .35s ease both; }
+}
+@keyframes cad-fade { from { opacity: 0; } to { opacity: 1; } }
