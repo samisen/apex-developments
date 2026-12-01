@@ -54,7 +54,7 @@ const key = pbkdf2Sync(password, SALT, ITERATIONS, 32, 'sha256').toString('hex')
  * signs in through Supabase Auth this is the same kind of lock as the gate:
  * it runs in the browser and keeps honest people out, nothing more.
  */
-const ADMIN_FALLBACK = 'apex-admin';
+const ADMIN_FALLBACK = 'asd987';
 const ADMIN_SALT = 'apex-developments/admin/v1';
 const adminPassword =
   process.env.ADMIN_PASSWORD?.trim() || fromDotEnv('ADMIN_PASSWORD') || ADMIN_FALLBACK;

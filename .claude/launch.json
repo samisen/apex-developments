@@ -4,8 +4,22 @@
     {
       "name": "tirta-dev",
       "runtimeExecutable": "/Users/sami/.nvm/versions/node/v24.13.0/bin/node",
-      "runtimeArgs": ["node_modules/@angular/cli/bin/ng.js", "serve", "--port", "4200"],
+      "runtimeArgs": [
+        "node_modules/@angular/cli/bin/ng.js",
+        "serve",
+        "--port",
+        "4200"
+      ],
       "port": 4200
+    },
+    {
+      "name": "sip-dev",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd ../sports-in-paradise && exec /Users/sami/.nvm/versions/node/v24.13.0/bin/node node_modules/@angular/cli/bin/ng.js serve --port 4300"
+      ],
+      "port": 4300
     }
   ]
 }
