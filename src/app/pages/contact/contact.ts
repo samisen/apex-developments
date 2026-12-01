@@ -13,6 +13,7 @@ import { BRAND } from '../../core/brand';
 import { PageHeroComponent } from '../../shared/page-hero';
 import { I18nService, TranslatePipe } from '../../core/i18n';
 import { WhatsappService } from '../../core/whatsapp.service';
+import { TrackerService } from '../../core/analytics/tracker.service';
 
 @Component({
   selector: 'app-contact',
@@ -37,6 +38,7 @@ export class ContactPage {
   private readonly fb = inject(FormBuilder);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
+  private readonly tracker = inject(TrackerService);
 
   readonly whatsapp = inject(WhatsappService);
   readonly brand = BRAND;
@@ -95,8 +97,8 @@ export class ContactPage {
     }
 
     this.submitting.set(true);
-    // Demo only — no backend yet. The Supabase insert goes here, and this is
-    // also where the CTA/analytics event for the contact form is fired.
+    this.tracker.track('cta', { name: 'contact_submit', value: this.form.value.intendedUse ?? undefined });
+    // Demo only — no backend yet. The Supabase insert goes here.
     setTimeout(() => {
       this.submitting.set(false);
       this.sent.set(true);

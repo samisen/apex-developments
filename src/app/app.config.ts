@@ -15,6 +15,9 @@ import {
 import { provideNzI18n, en_US } from 'ng-zorro-antd/i18n';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { I18nService, LocalisedTitleStrategy } from './core/i18n';
+import { CmsService } from './core/cms/cms.service';
+import { ContentStore, LocalContentStore } from './core/cms/content-store';
+import { AnalyticsStore, LocalAnalyticsStore } from './core/analytics/analytics-store';
 
 import {
   ApartmentOutline, ArrowLeftOutline, ArrowRightOutline, AuditOutline, BankOutline,
@@ -92,8 +95,19 @@ export const appConfig: ApplicationConfig = {
     provideNzI18n(en_US),
     provideNzIcons(icons),
     { provide: TitleStrategy, useClass: LocalisedTitleStrategy },
-    // the copy has to be in hand before the first view renders, otherwise the
-    // visitor sees a frame of translation keys
-    provideAppInitializer(() => inject(I18nService).init()),
+    // Where the admin panel's changes and the analytics events are kept. Both
+    // are this browser's IndexedDB for now; the Supabase stores replace these
+    // two lines and nothing else.
+    { provide: ContentStore, useClass: LocalContentStore },
+    { provide: AnalyticsStore, useClass: LocalAnalyticsStore },
+    // The panel's changes are laid over the shipped content first, then the
+    // copy is loaded with its edits merged in — both before the first view
+    // renders, otherwise the visitor sees a frame of the old text or of keys.
+    provideAppInitializer(async () => {
+      const cms = inject(CmsService);
+      const i18n = inject(I18nService);
+      await cms.init();
+      await i18n.init();
+    }),
   ],
 };

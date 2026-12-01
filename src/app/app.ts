@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -9,6 +9,8 @@ import { GateComponent } from './shared/gate';
 import { GateService } from './core/gate.service';
 import { STALE_BUNDLE_KEY } from './app.config';
 import { TranslatePipe } from './core/i18n';
+import { TrackerService } from './core/analytics/tracker.service';
+import { AdminAuthService } from './admin/admin-auth.service';
 
 @Component({
   selector: 'app-root',
@@ -26,8 +28,17 @@ export class App {
 
   /** The site stays behind its door until the visitor has the code. */
   protected readonly gate = inject(GateService);
+  private readonly adminAuth = inject(AdminAuthService);
+
+  /** The admin panel brings its own chrome and its own sign-in. */
+  protected readonly inAdmin = signal(this.isAdminPath(this.doc.location?.pathname ?? ''));
+
+  /** Someone signed in to the panel is past the site's door as well. */
+  protected readonly open = computed(() => this.gate.unlocked() || this.adminAuth.signedIn());
 
   constructor() {
+    inject(TrackerService).start();
+
     /**
      * The router's own restoration runs on NavigationEnd, which is before a
      * lazy route's chunk has rendered. Until it does, the document is still
@@ -47,6 +58,7 @@ export class App {
         return;
       }
       if (!(e instanceof NavigationEnd)) return;
+      this.inAdmin.set(this.isAdminPath(e.urlAfterRedirects));
 
       // this page arrived, so a bundle stale enough to have failed here is
       // no longer stale — let a later failure try the reload again
@@ -65,5 +77,11 @@ export class App {
       win.requestAnimationFrame(top);
       win.setTimeout(top, 80);
     });
+  }
+
+  private isAdminPath(path: string): boolean {
+    const base = this.doc.baseURI ? new URL(this.doc.baseURI).pathname : '/';
+    const rel = path.startsWith(base) ? '/' + path.slice(base.length) : path;
+    return /^\/admin(\/|$|\?)/.test(rel);
   }
 }

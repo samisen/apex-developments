@@ -2,12 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
+  inject,
   input,
   signal,
   viewChild,
 } from '@angular/core';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { TranslatePipe } from '../core/i18n';
+import { CmsService } from '../core/cms/cms.service';
 
 /**
  * Click-to-play video.
@@ -24,8 +27,8 @@ import { TranslatePipe } from '../core/i18n';
     <div class="player" [class.is-playing]="started()">
       <video
         #video
-        [src]="src()"
-        [poster]="poster()"
+        [src]="srcUrl()"
+        [poster]="posterUrl()"
         preload="none"
         playsinline
         [controls]="started()"
@@ -109,6 +112,11 @@ import { TranslatePipe } from '../core/i18n';
 export class VideoPlayerComponent {
   readonly src = input.required<string>();
   readonly poster = input<string>('');
+
+  /** Either may have been replaced in the admin panel. */
+  private readonly cms = inject(CmsService);
+  protected readonly srcUrl = computed(() => (this.cms.revision(), this.cms.resolve(this.src())));
+  protected readonly posterUrl = computed(() => (this.cms.revision(), this.cms.resolve(this.poster())));
   /** Translation key. */
   readonly label = input<string>('video.play');
 

@@ -1,0 +1,123 @@
+/* ==========================================================================
+   Admin panel. The shell, and the .adm-* classes every admin page uses.
+   It borrows the site's tokens so both themes work, and lets ng-zorro do
+   the controls.
+   ========================================================================== */
+
+html.in-admin body { background: var(--bg); }
+
+.admin { min-height: 100vh; }
+
+.admin .sider {
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  display: none;
+}
+@media (min-width: 992px) {
+  .admin .sider { display: block; }
+  .admin .burger { display: none; }
+}
+
+.admin .brand { display: flex; align-items: center; gap: 10px; padding: 20px 20px 12px; }
+.admin .brand .logo { width: 108px; color: var(--ink); }
+.admin .brand .tag {
+  font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3);
+  border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px;
+}
+.admin .menu { border-inline-end: 0 !important; background: transparent; }
+.admin .menu .ant-menu-item-group-title { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+
+.admin .top {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 8px;
+  height: 56px; line-height: 56px; padding: 0 16px;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.admin .top .spacer { flex: 1; }
+.admin .top .mode {
+  display: inline-flex; align-items: center; gap: 6px; line-height: 1;
+  font-size: 12px; color: var(--warning); background: color-mix(in srgb, var(--warning) 12%, transparent);
+  border-radius: 999px; padding: 5px 10px; cursor: help;
+}
+.admin .top .changes { font-size: 12px; color: var(--ink-3); }
+@media (max-width: 640px) {
+  .admin .top .label, .admin .top .changes { display: none; }
+}
+
+.admin .content { padding: 20px 16px 64px; }
+@media (min-width: 768px) { .admin .content { padding: 28px 32px 80px; } }
+
+/* ---------------------------------------------------------------- pages --- */
+
+.adm-page { max-width: 1280px; margin: 0 auto; }
+.adm-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin-bottom: 20px; }
+.adm-head h1 { font-size: 24px; line-height: 1.2; margin: 0; font-family: inherit; letter-spacing: -.01em; }
+.adm-head .lead { margin: 6px 0 0; color: var(--ink-3); max-width: 70ch; font-size: 14px; }
+.adm-head .grow { flex: 1 1 320px; }
+.adm-head .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.adm-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px;
+}
+.adm-card h2, .adm-card h3 { font-size: 15px; margin: 0 0 12px; font-family: inherit; font-weight: 600; letter-spacing: 0; }
+.adm-card + .adm-card { margin-top: 16px; }
+.adm-grid > .adm-card + .adm-card { margin-top: 0; }
+.adm-muted { color: var(--ink-3); font-size: 13px; }
+.adm-grid { display: grid; gap: 16px; }
+@media (min-width: 900px) {
+  .adm-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 600px) {
+  .adm-grid.kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .adm-grid.kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.adm-kpi .label { font-size: 12px; color: var(--ink-3); }
+.adm-kpi .value { font-size: 26px; font-weight: 600; line-height: 1.2; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.adm-kpi .delta { font-size: 12px; margin-top: 2px; }
+.adm-kpi .delta.up { color: var(--success, #2f9e6e); }
+.adm-kpi .delta.down { color: var(--danger); }
+
+.adm-thumb {
+  width: 56px; height: 40px; object-fit: cover; border-radius: 6px; background: var(--surface-3); display: block;
+}
+.adm-key { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--ink-3); word-break: break-all; }
+.adm-table .ant-table-cell { vertical-align: top; }
+.adm-clickable { cursor: pointer; }
+.adm-sticky-actions {
+  position: sticky; bottom: 0; z-index: 5;
+  display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;
+  padding: 12px 0; margin-top: 16px;
+  background: linear-gradient(to top, var(--bg) 70%, transparent);
+}
+.adm-alert { margin-bottom: 16px; }
+
+/* ---------------------------------------------------------------- charts --- */
+/* Validated with the dataviz palette checker (CVD, contrast, lightness band)
+   against each theme's own surface. Visitors are the teal, page views the ochre. */
+html.in-admin {
+  --series-1: #008a76;
+  --series-2: #b0703a;
+  --seq: #0e7364;
+  --heat: 214, 96, 40;
+}
+html.in-admin[data-theme="dark"] {
+  --series-1: #2aa592;
+  --series-2: #c0803f;
+  --seq: #5fb3a6;
+}
+.adm-tip {
+  position: absolute; pointer-events: none; z-index: 10;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px;
+  padding: 8px 10px; font-size: 12px; line-height: 1.5; box-shadow: 0 6px 20px rgba(0,0,0,.12);
+  white-space: nowrap; color: var(--ink);
+}
+.adm-tip .k { color: var(--ink-3); }
+.adm-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }

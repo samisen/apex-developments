@@ -1,0 +1,216 @@
+@if (def(); as d) {
+  <div class="adm-page">
+    <header class="adm-head">
+      <div class="grow">
+        <a [routerLink]="['/admin/content', d.id]" class="back"><nz-icon nzType="left" /> {{ d.label | at }}</a>
+        <h1>
+          @if (isNew()) {
+            {{ 'col.new' | at }} {{ d.itemLabel | at }}
+          } @else if (ready() && row) {
+            {{ phrases[$any(row[d.titleField])]?.[admin.lang() === 'tr' ? 'tr' : 'en'] || phrases[$any(row[d.titleField])]?.en || (d.itemLabel | at) }}
+          }
+        </h1>
+      </div>
+      <div class="tools">
+        @if (sitePath(); as path) {
+          <a nz-button [href]="'.' + path" target="_blank" rel="noopener"><nz-icon nzType="eye" />{{ 'common.view' | at }}</a>
+        }
+        @if (!isNew()) {
+          <button nz-button (click)="restoreOriginal()" nz-tooltip [nzTooltipTitle]="'common.revert' | at">
+            <nz-icon nzType="rollback" />
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (missing()) {
+      <nz-alert nzType="warning" [nzMessage]="'col.notFound' | at" />
+    } @else if (ready() && row) {
+      <nz-tabs nzSize="large" class="tabs">
+        @for (g of groups(); track g.label) {
+          <nz-tab [nzTitle]="g.label | at">
+            <div class="fields">
+              @for (f of g.fields; track f.key) {
+                <ng-container [ngTemplateOutlet]="fieldTpl" [ngTemplateOutletContext]="{ $implicit: f, row: row }" />
+              }
+            </div>
+          </nz-tab>
+        }
+      </nz-tabs>
+
+      <div class="adm-sticky-actions">
+        <button nz-button (click)="revert()">{{ 'common.cancel' | at }}</button>
+        <button nz-button nzType="primary" nzSize="large" [nzLoading]="saving()" (click)="save()">
+          <nz-icon nzType="save" />{{ 'common.save' | at }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <app-media-picker [(open)]="pickerOpen" [current]="pickerRef()" (picked)="onPicked($event)" />
+}
+
+<!-- One field of any type. Recursive for rows (e.g. a project's timeline). -->
+<ng-template #fieldTpl let-f let-row="row">
+  <div class="field" [class.wide]="f.type === 'i18nLong' || f.type === 'i18nList' || f.type === 'rows' || f.type === 'imageList'">
+    <label class="label">
+      {{ f.label | at }}
+      @if (f.help) {
+        <span class="help">{{ f.help | at }}</span>
+      }
+    </label>
+
+    @switch (f.type) {
+      @case ('i18n') {
+        <ng-container [ngTemplateOutlet]="phraseTpl" [ngTemplateOutletContext]="{ key: value(row, f.key), long: false }" />
+      }
+      @case ('i18nLong') {
+        <ng-container [ngTemplateOutlet]="phraseTpl" [ngTemplateOutletContext]="{ key: value(row, f.key), long: true }" />
+      }
+      @case ('i18nList') {
+        <div class="list">
+          @for (key of list(row, f.key); track key; let i = $index; let last = $last) {
+            <div class="list-item">
+              <div class="list-tools">
+                <span class="n">{{ i + 1 }}</span>
+                <button nz-button nzType="text" nzSize="small" [disabled]="i === 0" (click)="moveAt(row, f.key, i, -1)"><nz-icon nzType="arrow-up" /></button>
+                <button nz-button nzType="text" nzSize="small" [disabled]="last" (click)="moveAt(row, f.key, i, 1)"><nz-icon nzType="arrow-down" /></button>
+                <button nz-button nzType="text" nzSize="small" nzDanger (click)="removeAt(row, f.key, i)"><nz-icon nzType="delete" /></button>
+              </div>
+              <ng-container [ngTemplateOutlet]="phraseTpl" [ngTemplateOutletContext]="{ key: key, long: true }" />
+            </div>
+          }
+          <button nz-button nzType="dashed" (click)="addPhrase(row, f)"><nz-icon nzType="plus" />{{ 'col.itemAdd' | at }}</button>
+        </div>
+      }
+      @case ('rows') {
+        <div class="list">
+          @for (sub of rowsOf(row, f.key); track $index; let i = $index; let last = $last) {
+            <div class="list-item">
+              <div class="list-tools">
+                <span class="n">{{ i + 1 }}</span>
+                <button nz-button nzType="text" nzSize="small" [disabled]="i === 0" (click)="moveAt(row, f.key, i, -1)"><nz-icon nzType="arrow-up" /></button>
+                <button nz-button nzType="text" nzSize="small" [disabled]="last" (click)="moveAt(row, f.key, i, 1)"><nz-icon nzType="arrow-down" /></button>
+                <button nz-button nzType="text" nzSize="small" nzDanger (click)="removeAt(row, f.key, i)"><nz-icon nzType="delete" /></button>
+              </div>
+              <div class="sub-fields">
+                @for (s of f.fields; track s.key) {
+                  <ng-container [ngTemplateOutlet]="fieldTpl" [ngTemplateOutletContext]="{ $implicit: s, row: sub }" />
+                }
+              </div>
+            </div>
+          }
+          <button nz-button nzType="dashed" (click)="addRow(row, f)"><nz-icon nzType="plus" />{{ 'col.rowAdd' | at }}</button>
+        </div>
+      }
+      @case ('text') {
+        <input nz-input [ngModel]="value(row, f.key)" (ngModelChange)="set(row, f.key, $event)" />
+      }
+      @case ('slug') {
+        <input nz-input [ngModel]="value(row, f.key)" (ngModelChange)="set(row, f.key, $event)" />
+      }
+      @case ('number') {
+        <nz-input-number
+          class="num"
+          [ngModel]="value(row, f.key)"
+          (ngModelChange)="set(row, f.key, $event)"
+          [nzMin]="f.min ?? -999999999"
+          [nzMax]="f.max ?? 999999999"
+          [nzStep]="f.step ?? 1"
+          [nzDisabled]="!!f.readonly"
+        />
+      }
+      @case ('ratio') {
+        <nz-input-number
+          class="num"
+          [ngModel]="ratio(row, f.key)"
+          (ngModelChange)="setRatio(row, f.key, $event)"
+          [nzMin]="0"
+          [nzMax]="100"
+          [nzStep]="0.5"
+        >
+          <span nzInputSuffix>%</span>
+        </nz-input-number>
+      }
+      @case ('select') {
+        <nz-select class="sel" [ngModel]="value(row, f.key)" (ngModelChange)="set(row, f.key, $event)">
+          @for (o of f.options; track o.value) {
+            <nz-option [nzValue]="o.value" [nzLabel]="o.label | at" />
+          }
+        </nz-select>
+      }
+      @case ('multiselect') {
+        <nz-select class="sel wide" nzMode="multiple" [ngModel]="value(row, f.key)" (ngModelChange)="set(row, f.key, $event)">
+          @for (o of f.options; track o.value) {
+            <nz-option [nzValue]="o.value" [nzLabel]="o.label | at" />
+          }
+        </nz-select>
+      }
+      @case ('image') {
+        <div class="image">
+          @if (value(row, f.key)) {
+            <img [src]="src(value(row, f.key))" alt="" />
+          } @else {
+            <div class="placeholder"><nz-icon nzType="picture" /></div>
+          }
+          <div class="image-tools">
+            <button nz-button (click)="pick($any(value(row, f.key)), set.bind(this, row, f.key))">
+              <nz-icon nzType="picture" />{{ 'media.pick' | at }}
+            </button>
+            @if (f.optional && value(row, f.key)) {
+              <button nz-button nzType="text" nzDanger (click)="set(row, f.key, undefined)"><nz-icon nzType="delete" /></button>
+            }
+            <span class="adm-key">{{ value(row, f.key) }}</span>
+          </div>
+        </div>
+      }
+      @case ('imageList') {
+        <div class="gallery">
+          @for (ref of list(row, f.key); track $index; let i = $index; let last = $last) {
+            <div class="g-item">
+              <img [src]="src(ref)" alt="" (click)="pick(ref, setImageAt.bind(this, row, f.key, i))" />
+              <div class="g-tools">
+                <button nz-button nzType="text" nzSize="small" [disabled]="i === 0" (click)="moveAt(row, f.key, i, -1)"><nz-icon nzType="left" /></button>
+                <button nz-button nzType="text" nzSize="small" [disabled]="last" (click)="moveAt(row, f.key, i, 1)"><nz-icon nzType="right" /></button>
+                <button nz-button nzType="text" nzSize="small" nzDanger (click)="removeAt(row, f.key, i)"><nz-icon nzType="delete" /></button>
+              </div>
+            </div>
+          }
+          <button class="g-add" (click)="pick(null, setImageAt.bind(this, row, f.key, -1))">
+            <nz-icon nzType="plus" /> {{ 'col.imageAdd' | at }}
+          </button>
+        </div>
+      }
+      @case ('video') {
+        <input
+          nz-input
+          [ngModel]="value(row, f.key)"
+          (ngModelChange)="set(row, f.key, $event || undefined)"
+          placeholder="media/villa-tour-full.mp4 · https://…/video.mp4"
+        />
+        <p class="help-line">{{ 'media.videoNote' | at }}</p>
+      }
+    }
+  </div>
+</ng-template>
+
+<!-- A phrase in every language, side by side. -->
+<ng-template #phraseTpl let-key="key" let-long="long">
+  @if (phrases[key]; as p) {
+    <div class="phrase">
+      @for (l of locales; track l.id) {
+        <div class="lang">
+          <span class="code">{{ l.short }}</span>
+          @if (long) {
+            <textarea nz-input [nzAutosize]="{ minRows: 2, maxRows: 10 }" [(ngModel)]="p[l.id]"></textarea>
+          } @else {
+            <input nz-input [(ngModel)]="p[l.id]" />
+          }
+        </div>
+      }
+      @if (phraseHtml(key)) {
+        <p class="help-line">{{ 'texts.html' | at }}</p>
+      }
+    </div>
+  }
+</ng-template>

@@ -1,0 +1,245 @@
+<div class="adm-page">
+  <header class="adm-head">
+    <div class="grow">
+      <h1>{{ 'an.title' | at }}</h1>
+    </div>
+    <div class="tools">
+      <nz-segmented [nzOptions]="ranges()" [ngModel]="range()" (ngModelChange)="setRange($any($event))" />
+      <button nz-button (click)="load()" [attr.aria-label]="'an.refresh' | at"><nz-icon nzType="reload" /></button>
+      @if (report()?.hasDemo) {
+        <button nz-button nzDanger (click)="removeDemo()"><nz-icon nzType="delete" />{{ 'an.removeDemo' | at }}</button>
+      } @else {
+        <button nz-button (click)="loadDemo()"><nz-icon nzType="experiment" />{{ 'an.loadDemo' | at }}</button>
+      }
+    </div>
+  </header>
+
+  @if (localMode) {
+    <nz-alert class="adm-alert" nzType="warning" nzShowIcon [nzMessage]="'an.localNote' | at" />
+  }
+  @if (report()?.hasDemo) {
+    <nz-alert class="adm-alert" nzType="info" nzShowIcon [nzMessage]="'an.demoNote' | at" />
+  }
+
+  <nz-spin [nzSpinning]="loading()">
+    @if (report(); as r) {
+      @if (empty()) {
+        <div class="adm-card"><nz-empty [nzNotFoundContent]="'an.empty' | at" /></div>
+      } @else {
+        <nz-tabs [nzSelectedIndex]="tab()" (nzSelectedIndexChange)="tab.set($event)" nzSize="large">
+          <!-- ------------------------------------------------------ overview -->
+          <nz-tab [nzTitle]="'an.tab.overview' | at">
+            <div class="adm-grid kpis">
+              @for (c of kpiCards(); track c.label) {
+                <div class="adm-card adm-kpi">
+                  <div class="label">{{ c.label | at }}</div>
+                  <div class="value">{{ c.value }}</div>
+                  <div class="delta" [class]="'delta ' + deltaClass(c)">{{ deltaText(c) }} <span class="adm-muted">{{ 'an.vsPrev' | at }}</span></div>
+                </div>
+              }
+            </div>
+
+            @if (chart(); as ch) {
+              <div class="adm-card gap">
+                <h2>{{ 'an.traffic' | at }}</h2>
+                <adm-line-chart [series]="ch.series" [labels]="ch.labels" />
+              </div>
+            }
+
+            <div class="adm-grid cols-2 gap">
+              <div class="adm-card">
+                <h2>{{ 'an.sources' | at }}</h2>
+                <adm-bar-list [rows]="r.sources" />
+              </div>
+              <div class="adm-card">
+                <h2>{{ 'an.referrers' | at }}</h2>
+                <adm-bar-list [rows]="r.referrers" />
+              </div>
+              <div class="adm-card">
+                <h2>{{ 'an.countries' | at }}</h2>
+                <adm-bar-list [rows]="r.countries" />
+              </div>
+              <div class="adm-card">
+                <h2>{{ 'an.campaigns' | at }}</h2>
+                <adm-bar-list [rows]="r.campaigns" />
+              </div>
+            </div>
+
+            <div class="adm-grid cols-3 gap">
+              <div class="adm-card">
+                <h2>{{ 'an.devices' | at }}</h2>
+                <adm-bar-list [rows]="r.devices" />
+              </div>
+              <div class="adm-card">
+                <h2>{{ 'an.browsers' | at }}</h2>
+                <adm-bar-list [rows]="r.browsers" [limit]="5" />
+              </div>
+              <div class="adm-card">
+                <h2>{{ 'an.languages' | at }}</h2>
+                <adm-bar-list [rows]="r.languages" [limit]="5" />
+              </div>
+            </div>
+
+            <div class="adm-card gap">
+              <h2>{{ 'an.when' | at }}</h2>
+              <adm-hour-grid [data]="r.hours" />
+            </div>
+          </nz-tab>
+
+          <!-- --------------------------------------------------------- pages -->
+          <nz-tab [nzTitle]="'an.tab.pages' | at">
+            <div class="adm-card flush">
+              <nz-table [nzData]="r.pages" nzSize="middle" [nzPageSize]="25" [nzScroll]="{ x: '820px' }" #pt>
+                <thead>
+                  <tr>
+                    <th>{{ 'an.page' | at }}</th>
+                    <th nzAlign="right">{{ 'an.views' | at }}</th>
+                    <th nzAlign="right">{{ 'an.visitors' | at }}</th>
+                    <th nzAlign="right">{{ 'an.avgTime' | at }}</th>
+                    <th nzAlign="right">{{ 'an.avgScroll' | at }}</th>
+                    <th nzAlign="right">{{ 'an.entries' | at }}</th>
+                    <th nzAlign="right">{{ 'an.exitRate' | at }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of pt.data; track p.path) {
+                    <tr class="adm-clickable" (click)="behaviourPage.set(p.path); tab.set(2)">
+                      <td class="path">{{ pageName(p.path) }}</td>
+                      <td nzAlign="right">{{ p.views | number }}</td>
+                      <td nzAlign="right">{{ p.visitors | number }}</td>
+                      <td nzAlign="right">{{ dur(p.avgActiveMs) }}</td>
+                      <td nzAlign="right">
+                        <span class="meter"><span [style.width.%]="p.avgScroll"></span></span>
+                        {{ p.avgScroll | number: '1.0-0' }}%
+                      </td>
+                      <td nzAlign="right">{{ p.entries | number }}</td>
+                      <td nzAlign="right">{{ pct(p.exitRate) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </nz-table>
+            </div>
+          </nz-tab>
+
+          <!-- ----------------------------------------------------- behaviour -->
+          <nz-tab [nzTitle]="'an.tab.behaviour' | at">
+            <div class="page-pick">
+              <nz-select
+                class="pick"
+                nzShowSearch
+                [nzPlaceHolder]="'an.choosePage' | at"
+                [ngModel]="behaviour()?.path"
+                (ngModelChange)="behaviourPage.set($event)"
+              >
+                @for (p of pagesWithSections(); track p) {
+                  <nz-option [nzValue]="p" [nzLabel]="pageName(p)" />
+                }
+              </nz-select>
+              @if (behaviour()?.page; as pg) {
+                <span class="adm-muted">
+                  {{ pg.views | number }} {{ 'an.views' | at | lowercase }} · {{ 'an.avgTime' | at }} {{ dur(pg.avgActiveMs) }}
+                </span>
+              }
+            </div>
+
+            @if (behaviour(); as b) {
+              <div class="adm-grid behaviour">
+                <div class="adm-card">
+                  <h2>{{ 'an.sectionsTitle' | at }}</h2>
+                  <p class="adm-muted lead">{{ 'an.sectionsLead' | at }}</p>
+                  <div class="sections">
+                    <div class="s-head">
+                      <span>{{ 'an.section' | at }}</span><span>{{ 'an.avgTime' | at }}</span><span>{{ 'an.reach' | at }}</span>
+                    </div>
+                    @for (s of b.sections; track s.section) {
+                      <div class="s-row" [attr.title]="s.section">
+                        <span class="s-name">
+                          <b>{{ s.section.slice(0, 2) }}</b> {{ s.label || s.section.slice(3) || '—' }}
+                        </span>
+                        <span class="s-bar">
+                          <span class="fill" [style.width.%]="(s.avgMs / b.maxMs) * 100"></span>
+                          <span class="txt">{{ dur(s.avgMs) }}</span>
+                        </span>
+                        <span class="s-reach">{{ pct(s.reach) }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+                <div class="adm-card">
+                  <h2>{{ 'an.scrollTitle' | at }}</h2>
+                  <div class="scroll">
+                    @for (v of b.scroll; track $index; let i = $index) {
+                      <div class="sc-row">
+                        <span class="sc-mark">{{ [25, 50, 75, 100][i] }}%</span>
+                        <span class="sc-bar"><span [style.width.%]="v * 100"></span></span>
+                        <span class="sc-val">{{ pct(v) }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </nz-tab>
+
+          <!-- ------------------------------------------------------- funnels -->
+          <nz-tab [nzTitle]="'an.tab.funnels' | at">
+            <div class="adm-grid cols-2">
+              @for (f of r.funnels; track f.id) {
+                <div class="adm-card">
+                  <h2>{{ 'an.funnel.' + f.id | at }}</h2>
+                  <div class="funnel">
+                    @for (s of f.steps; track s.label; let i = $index) {
+                      <div class="f-step">
+                        <div class="f-top">
+                          <span>{{ s.label | at }}</span>
+                          <span><b>{{ s.sessions | number }}</b> <span class="adm-muted">· {{ pct(s.rate) }}</span></span>
+                        </div>
+                        <div class="f-bar"><span [style.width.%]="s.rate * 100"></span></div>
+                        @if (i > 0 && s.dropoff > 0) {
+                          <div class="f-drop">↓ {{ pct(s.dropoff) }} {{ 'an.dropoff' | at }}</div>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+              <div class="adm-card">
+                <h2>{{ 'an.actions' | at }}</h2>
+                <nz-table [nzData]="r.ctas" [nzShowPagination]="false" nzSize="small" #ct>
+                  <thead>
+                    <tr>
+                      <th>{{ 'an.action' | at }}</th>
+                      <th nzAlign="right">{{ 'an.count' | at }}</th>
+                      <th nzAlign="right">{{ 'an.inSessions' | at }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (c of ct.data; track c.label) {
+                      <tr>
+                        <td>{{ fmtCta(c.label) }}</td>
+                        <td nzAlign="right">{{ c.value | number }}</td>
+                        <td nzAlign="right">{{ c.secondary | number }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </nz-table>
+              </div>
+            </div>
+          </nz-tab>
+
+          <!-- ------------------------------------------------------- heatmap -->
+          <nz-tab [nzTitle]="'an.tab.heatmap' | at">
+            <ng-template nz-tab>
+              <adm-heatmap [report]="r" />
+            </ng-template>
+          </nz-tab>
+
+          <!-- ------------------------------------------------------ sessions -->
+          <nz-tab [nzTitle]="'an.tab.sessions' | at">
+            <adm-sessions [report]="r" />
+          </nz-tab>
+        </nz-tabs>
+      }
+    }
+  </nz-spin>
+</div>

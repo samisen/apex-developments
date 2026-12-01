@@ -61,6 +61,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/insights/insight-detail').then((m) => m.InsightDetailPage),
   },
 
+  // the content and analytics panel; it brings its own layout and sign-in
+  {
+    path: 'admin',
+    loadChildren: () => import('./admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+  },
+
   // pages folded into the ones above
   { path: 'areas', redirectTo: 'locations', pathMatch: 'full' },
   { path: 'about', redirectTo: 'how-we-build', pathMatch: 'full' },

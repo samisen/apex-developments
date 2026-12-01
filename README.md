@@ -142,6 +142,47 @@ The brief is strict about this, so it is centralised rather than typed by hand:
   6,948,754 direct foreign arrivals to Bali in 2025 (+9.72%) and ~1.4bn
   international arrivals worldwide in 2024, both with sources in `brand.ts`.
 
+## Admin panel and analytics
+
+`/admin` is the site's content and analytics panel. It signs in with its own
+code, **`apex-admin`** by default — set `ADMIN_PASSWORD` in `.env`, and as a
+repository secret for CI. Until Supabase Auth replaces it, this is checked in
+the browser like the site's own access code; being signed in to the panel also
+opens the site's door.
+
+**Content.** Every phrase on the site (TR / EN / FR side by side), every list
+(projects, areas, insights, homepage slides, owner profiles, process steps,
+testimonials, FAQ, market yields), every image and video, and the brand's
+contact details. The lists are described once in `core/cms/collections.ts` and
+the forms are built from that, so a new field is one line there. Images can be
+replaced in one place (an item's cover) or everywhere at once (Media).
+
+**How changes reach the site.** `CmsService` loads a change document at start-up
+and lays it over the shipped content: edited lists replace the arrays in
+`data.ts` / `content.ts` in place, edited phrases are merged into the
+dictionaries, replaced media resolve wherever the old path was used. Only
+differences are stored, so an untouched phrase keeps following `en.json`.
+
+**Analytics.** `TrackerService` records page views, engaged time (visible and
+active), scroll depth, time per `<section>`, every click with its position, and
+actions (WhatsApp, e-mail, phone, contact form, villa editor). No IP, name or
+e-mail; the visitor id is a random string. The dashboard has KPIs against the
+previous period, traffic, sources and UTM campaigns, devices, countries, visit
+hours, per-page tables, section dwell time and scroll depth, three funnels, a
+click heatmap over the live page, and each session's step-by-step journey.
+*Load sample data* fills 45 days of clearly marked demo rows to preview it.
+
+**Where it is stored — for now, only in this browser.** Both the content changes
+and the analytics live in IndexedDB (`LocalContentStore`, `LocalAnalyticsStore`).
+Other people and other devices see the original site, and the dashboard counts
+only this browser's visits. *Export* / *Import* move the changes between
+browsers as one JSON file (uploads included).
+
+**Supabase.** `supabase/schema.sql` has the tables, bucket, row-level security and
+views. Implementing `ContentStore` and `AnalyticsStore` against them and
+swapping the two providers in `app.config.ts` is the whole switch; an export
+taken today imports straight in.
+
 ## Rebranding
 
 `core/brand.ts` is the single source of truth for the name, wordmark, contact

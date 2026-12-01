@@ -36,6 +36,7 @@ jobs:
         run: npm run build -- --base-href "/${GITHUB_REPOSITORY#*/}/"
         env:
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
 
       - name: Prepare for Pages
         run: |

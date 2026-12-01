@@ -32,6 +32,7 @@ import {
 } from '../../core/yield-model';
 import { I18nService, TranslatePipe, TranslateParams } from '../../core/i18n';
 import { WhatsappService } from '../../core/whatsapp.service';
+import { TrackerService } from '../../core/analytics/tracker.service';
 import { CatalogService } from '../../core/catalog.service';
 import { usd } from '../../core/format';
 import { AreaId } from '../../core/models';
@@ -108,6 +109,7 @@ export class DesignPage {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   private readonly whatsapp = inject(WhatsappService);
+  private readonly tracker = inject(TrackerService);
   private readonly editorEl = viewChild<ElementRef<HTMLElement>>('editorEl');
 
   readonly brand = BRAND;
@@ -596,6 +598,7 @@ export class DesignPage {
   openSend(): void {
     this.sent.set(false);
     this.sendOpen.set(true);
+    this.tracker.track('configurator', { name: 'send_open' });
   }
 
   submitSend(): void {
@@ -608,6 +611,7 @@ export class DesignPage {
       return;
     }
     this.sending.set(true);
+    this.tracker.track('cta', { name: 'design_send' });
     // Demo only — this is where the configuration and the lead are posted.
     setTimeout(() => {
       this.sending.set(false);

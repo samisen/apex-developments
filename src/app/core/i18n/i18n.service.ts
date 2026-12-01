@@ -12,6 +12,7 @@ import {
   TranslateParams,
   isLocale,
 } from './locale';
+import { CmsService } from '../cms/cms.service';
 
 const STORAGE_KEY = 'tirta-lang';
 
@@ -36,7 +37,9 @@ registerLocaleData(localeTr);
 export class I18nService {
   private readonly doc = inject(DOCUMENT);
   private readonly nz = inject(NzI18nService);
+  private readonly cms = inject(CmsService);
 
+  /** The phrases as the JSON files ship them, before the panel's edits. */
   private readonly cache = new Map<Locale, Dictionary>();
   private active: Dictionary = {};
   private fallback: Dictionary = {};
@@ -51,10 +54,26 @@ export class I18nService {
 
   readonly locales = LOCALES;
 
+  constructor() {
+    this.cms.onPhrasesChanged(() => this.reload());
+  }
+
   /** Runs before the app renders, so the first paint is already translated. */
   async init(): Promise<void> {
     this.fallback = await this.dictionary(DEFAULT_LOCALE);
     await this.use(this.stored() ?? this.preferred(), false);
+  }
+
+  /** Re-merges the panel's edits after it saves, and re-renders every phrase. */
+  async reload(): Promise<void> {
+    this.fallback = await this.dictionary(DEFAULT_LOCALE);
+    await this.use(this.locale(), false);
+  }
+
+  /** The shipped phrases of one language, for the panel to compare against. */
+  async shipped(locale: Locale): Promise<Dictionary> {
+    await this.dictionary(locale);
+    return this.cache.get(locale) ?? {};
   }
 
   async use(locale: Locale, persist = true): Promise<void> {
@@ -88,12 +107,15 @@ export class I18nService {
     return this.active[key] !== undefined || this.fallback[key] !== undefined;
   }
 
+  /** Shipped phrases with the panel's edits laid over them. */
   private async dictionary(locale: Locale): Promise<Dictionary> {
-    const cached = this.cache.get(locale);
-    if (cached) return cached;
-    const dict = await this.fetchDictionary(locale);
-    this.cache.set(locale, dict);
-    return dict;
+    let shipped = this.cache.get(locale);
+    if (!shipped) {
+      shipped = await this.fetchDictionary(locale);
+      this.cache.set(locale, shipped);
+    }
+    const edits = this.cms.translations(locale);
+    return Object.keys(edits).length ? { ...shipped, ...edits } : shipped;
   }
 
   /** The one seam between the site and wherever the copy lives. */

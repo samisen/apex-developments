@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { CmsService } from '../core/cms/cms.service';
 import { TranslatePipe } from '../core/i18n';
 
 @Component({
@@ -8,7 +9,7 @@ import { TranslatePipe } from '../core/i18n';
   template: `
     <section class="page-hero" [class.has-image]="!!image()">
       @if (image()) {
-        <img class="bg" [src]="image()" alt="" aria-hidden="true" />
+        <img class="bg" [src]="imageSrc()" alt="" aria-hidden="true" />
         <span class="veil"></span>
       }
       <div class="container inner">
@@ -65,4 +66,8 @@ export class PageHeroComponent {
   readonly heading = input('');
   readonly lede = input('');
   readonly image = input('');
+
+  /** The image may have been replaced in the admin panel. */
+  private readonly cms = inject(CmsService);
+  protected readonly imageSrc = computed(() => (this.cms.revision(), this.cms.resolve(this.image())));
 }

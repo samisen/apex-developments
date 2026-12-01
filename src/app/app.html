@@ -1,4 +1,6 @@
-@if (gate.unlocked()) {
+@if (inAdmin()) {
+  <router-outlet />
+} @else if (open()) {
   <a class="skip-link" href="#main">{{ 'common.skipToContent' | t }}</a>
   <app-header />
   <main id="main">

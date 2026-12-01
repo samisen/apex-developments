@@ -1,0 +1,39 @@
+.gap { margin-top: 16px; }
+.adm-grid + .adm-grid, .adm-card.gap { margin-top: 16px; }
+.adm-card.flush { padding: 0; overflow: hidden; }
+.path { font-weight: 500; white-space: pre; }
+
+.meter { display: inline-block; width: 48px; height: 6px; border-radius: 3px; background: var(--surface-3); margin-right: 8px; vertical-align: middle; overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--seq); border-radius: 3px; }
+
+.page-pick { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.pick { width: min(360px, 100%); }
+
+.behaviour { grid-template-columns: 1fr; }
+@media (min-width: 1000px) { .behaviour { grid-template-columns: 2fr 1fr; } }
+.lead { margin: -6px 0 14px; }
+
+.sections { display: grid; gap: 2px; }
+.s-head, .s-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 56px; gap: 12px; align-items: center; }
+.s-head { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; padding-bottom: 6px; }
+.s-head span:last-child, .s-reach { text-align: right; }
+.s-row { min-height: 34px; border-top: 1px solid var(--line); font-size: 13px; }
+.s-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s-name b { color: var(--ink-3); font-weight: 600; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.s-bar { position: relative; height: 22px; display: flex; align-items: center; }
+.s-bar .fill { position: absolute; left: 0; top: 3px; bottom: 3px; background: var(--seq); opacity: .22; border-radius: 4px; }
+.s-bar .txt { position: relative; padding-left: 8px; font-variant-numeric: tabular-nums; }
+.s-reach { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
+.scroll { display: grid; gap: 10px; }
+.sc-row { display: grid; grid-template-columns: 44px 1fr 44px; gap: 10px; align-items: center; font-size: 13px; }
+.sc-mark { color: var(--ink-3); }
+.sc-bar { height: 14px; background: var(--surface-3); border-radius: 4px; overflow: hidden; }
+.sc-bar span { display: block; height: 100%; background: var(--seq); border-radius: 4px; }
+.sc-val { text-align: right; font-variant-numeric: tabular-nums; }
+
+.funnel { display: grid; gap: 14px; }
+.f-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 5px; }
+.f-bar { height: 18px; background: var(--surface-3); border-radius: 4px; overflow: hidden; }
+.f-bar span { display: block; height: 100%; background: var(--seq); border-radius: 4px; min-width: 2px; }
+.f-drop { font-size: 11px; color: var(--ink-3); margin-top: 4px; }
