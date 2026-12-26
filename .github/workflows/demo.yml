@@ -28,7 +28,7 @@ jobs:
           # demo opens with the codes in scripts/gate-key.mjs, which anyone can read.
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/apex-developments/browser
           include-hidden-files: true
