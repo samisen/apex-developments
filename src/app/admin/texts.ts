@@ -41,10 +41,10 @@ interface TextRow {
       </header>
 
       <div class="filters">
-        <nz-input-group [nzPrefix]="searchIcon" class="search">
+        <nz-input-wrapper class="search">
+          <nz-icon nzInputPrefix nzType="search" />
           <input nz-input [placeholder]="'common.search' | at" [ngModel]="query()" (ngModelChange)="query.set($event); page.set(1)" />
-        </nz-input-group>
-        <ng-template #searchIcon><nz-icon nzType="search" /></ng-template>
+        </nz-input-wrapper>
         <nz-select
           class="section"
           nzShowSearch
@@ -118,7 +118,7 @@ interface TextRow {
               <label>{{ l.name }}</label>
               <textarea
                 nz-input
-                [nzAutosize]="{ minRows: 2, maxRows: 14 }"
+                rows="2"
                 [(ngModel)]="draft[l.id]"
               ></textarea>
               @if (row.shipped[l.id] && draft[l.id] !== row.shipped[l.id]) {

@@ -42,7 +42,7 @@ type Field = { key: keyof BrandOverrides; label: string; help?: string; type?: s
         }
         <div class="field">
           <label for="address">{{ 'brand.address' | at }}</label>
-          <textarea nz-input id="address" [nzAutosize]="{ minRows: 3 }" [(ngModel)]="address"></textarea>
+          <textarea nz-input id="address" rows="3" [(ngModel)]="address"></textarea>
         </div>
       </div>
 

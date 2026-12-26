@@ -41,7 +41,8 @@
 <section class="filter-bar" id="results">
   <div class="container bar-inner">
     <div class="bar-fields">
-      <nz-input-group class="f-search" [nzPrefix]="searchIcon">
+      <nz-input-wrapper class="f-search">
+        <nz-icon nzInputPrefix nzType="search" />
         <input
           type="text"
           nz-input
@@ -50,8 +51,7 @@
           [ngModel]="filters().search"
           (ngModelChange)="onSearch($event)"
         />
-      </nz-input-group>
-      <ng-template #searchIcon><nz-icon nzType="search" /></ng-template>
+      </nz-input-wrapper>
 
       <nz-select
         class="f-select"
@@ -170,7 +170,8 @@
     <div class="filters">
       <div class="filter">
         <label for="d-search">{{ 'projects.filter.search' | t }}</label>
-        <nz-input-group [nzPrefix]="searchIcon2">
+        <nz-input-wrapper>
+          <nz-icon nzInputPrefix nzType="search" />
           <input
             id="d-search"
             type="text"
@@ -179,8 +180,7 @@
             [ngModel]="filters().search"
             (ngModelChange)="onSearch($event)"
           />
-        </nz-input-group>
-        <ng-template #searchIcon2><nz-icon nzType="search" /></ng-template>
+        </nz-input-wrapper>
       </div>
 
       <div class="filter">

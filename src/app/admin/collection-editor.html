@@ -202,7 +202,7 @@
         <div class="lang">
           <span class="code">{{ l.short }}</span>
           @if (long) {
-            <textarea nz-input [nzAutosize]="{ minRows: 2, maxRows: 10 }" [(ngModel)]="p[l.id]"></textarea>
+            <textarea nz-input rows="2" [(ngModel)]="p[l.id]"></textarea>
           } @else {
             <input nz-input [(ngModel)]="p[l.id]" />
           }

@@ -42,11 +42,12 @@ import { I18nService, Locale, TranslatePipe } from '../core/i18n';
         } @else {
           <form (ngSubmit)="submit()">
             <label class="label" for="gate-code">{{ 'gate.label' | t }}</label>
-            <nz-input-group [nzSuffix]="keyIcon" nzSize="large">
+            <nz-input-wrapper>
               <input
                 id="gate-code"
                 type="password"
                 nz-input
+                nzSize="large"
                 autocomplete="current-password"
                 spellcheck="false"
                 [attr.aria-invalid]="wrong() || null"
@@ -55,8 +56,8 @@ import { I18nService, Locale, TranslatePipe } from '../core/i18n';
                 (ngModelChange)="onType($event)"
                 name="code"
               />
-            </nz-input-group>
-            <ng-template #keyIcon><nz-icon nzType="key" /></ng-template>
+              <nz-icon nzInputSuffix nzType="key" />
+            </nz-input-wrapper>
 
             @if (wrong()) {
               <p class="error" role="alert">{{ 'gate.wrong' | t }}</p>

@@ -39,12 +39,10 @@ const MAX_BYTES = 15 * 1024 * 1024;
               <nz-icon nzType="upload" /> {{ 'media.uploadNew' | at }}
             }
           </label>
-          <nz-input-group nzSearch [nzAddOnAfter]="useBtn" class="url">
+          <nz-input-wrapper class="url">
             <input nz-input [(ngModel)]="url" [placeholder]="'media.url' | at" />
-          </nz-input-group>
-          <ng-template #useBtn>
-            <button nz-button nzType="primary" [disabled]="!url.trim()" (click)="choose(url.trim())">{{ 'media.useUrl' | at }}</button>
-          </ng-template>
+            <ng-container nzInputAddonAfter><button nz-button nzType="primary" [disabled]="!url.trim()" (click)="choose(url.trim())">{{ 'media.useUrl' | at }}</button></ng-container>
+          </nz-input-wrapper>
         </div>
 
         @if (uploads().length) {

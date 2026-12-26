@@ -18,7 +18,8 @@ import { AdminI18n, AdminLang, AdminTranslatePipe } from './admin-i18n';
       <form class="card" (ngSubmit)="submit()">
         <app-apex-logo class="logo" mark="full" label="Apex Developments" />
         <h1>{{ 'login.title' | at }}</h1>
-        <nz-input-group [nzPrefix]="lock">
+        <nz-input-wrapper>
+          <nz-icon nzInputPrefix nzType="lock" />
           <input
             nz-input
             type="password"
@@ -29,8 +30,7 @@ import { AdminI18n, AdminLang, AdminTranslatePipe } from './admin-i18n';
             [nzStatus]="wrong() ? 'error' : ''"
             autofocus
           />
-        </nz-input-group>
-        <ng-template #lock><nz-icon nzType="lock" /></ng-template>
+        </nz-input-wrapper>
         @if (wrong()) {
           <p class="error">{{ 'login.wrong' | at }}</p>
         }

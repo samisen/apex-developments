@@ -28,7 +28,7 @@ import {
   GoldOutline, HomeOutline, InstagramOutline, KeyOutline, LeftOutline, LineChartOutline,
   LinkedinOutline, MailOutline, MenuOutline, MessageOutline, PercentageOutline,
   MinusOutline, PhoneOutline, PictureOutline, PlayCircleOutline, PlusOutline, SendOutline, WarningOutline, RightOutline, RiseOutline, SafetyCertificateOutline,
-  ScheduleOutline, SearchOutline, ShopOutline, SolutionOutline, StarFill, SwapOutline,
+  ScheduleOutline, SearchOutline, ShopOutline, SolutionOutline, StarFill, StarOutline, SwapOutline,
   TeamOutline, ThunderboltOutline, ToolOutline, UpOutline, WhatsAppOutline,
 } from '@ant-design/icons-angular/icons';
 
@@ -77,7 +77,7 @@ const icons = [
   GoldOutline, HomeOutline, InstagramOutline, KeyOutline, LeftOutline, LineChartOutline,
   LinkedinOutline, MailOutline, MenuOutline, MessageOutline, PercentageOutline,
   MinusOutline, PhoneOutline, PictureOutline, PlayCircleOutline, PlusOutline, SendOutline, WarningOutline, RightOutline, RiseOutline, SafetyCertificateOutline,
-  ScheduleOutline, SearchOutline, ShopOutline, SolutionOutline, StarFill, SwapOutline,
+  ScheduleOutline, SearchOutline, ShopOutline, SolutionOutline, StarFill, StarOutline, SwapOutline,
   TeamOutline, ThunderboltOutline, ToolOutline, UpOutline, WhatsAppOutline,
 ];
 
