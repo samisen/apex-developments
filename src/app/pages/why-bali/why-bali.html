@@ -36,7 +36,7 @@
       @for (para of copy.paragraphs; track $index) {
         <p class="lede">{{ para | t }}</p>
       }
-      <p class="sources">{{ 'whyBali.sources' | t }}</p>
+      <p class="source-note">{{ 'whyBali.sources' | t }}</p>
     </div>
 
     <figure class="story-media" appReveal="100">
@@ -61,8 +61,8 @@
 
     <div class="grid grid-3">
       @for (f of copy.facets; track f.title; let i = $index) {
-        <article class="facet" [appReveal]="(i % 3) * 60">
-          <nz-icon [nzType]="f.icon" class="facet-icon" />
+        <article class="icon-card" [appReveal]="(i % 3) * 60">
+          <nz-icon [nzType]="f.icon" class="icon-tile" />
           <h3>{{ f.title | t }}</h3>
           <p>{{ f.text | t }}</p>
         </article>
@@ -82,8 +82,8 @@
 
     <div class="grid grid-3">
       @for (item of living.items; track item.key; let i = $index) {
-        <article class="facet" [appReveal]="(i % 3) * 60">
-          <nz-icon [nzType]="item.icon" class="facet-icon" />
+        <article class="icon-card" [appReveal]="(i % 3) * 60">
+          <nz-icon [nzType]="item.icon" class="icon-tile" />
           <h3>{{ 'living.' + item.key + '.title' | t }}</h3>
           <p>{{ 'living.' + item.key + '.text' | t }}</p>
         </article>
@@ -107,7 +107,7 @@
       </div>
       <div class="bridge-side">
         <p class="bridge-lede">{{ 'whyBali.bridge.lede' | t }}</p>
-        <a class="bridge-link" routerLink="/opportunity">
+        <a class="text-link" routerLink="/opportunity">
           {{ 'whyBali.bridge.link' | t }}
           <nz-icon nzType="arrow-right" />
         </a>
@@ -124,7 +124,7 @@
         <p class="eyebrow">{{ 'common.keepReading' | t }}</p>
         <h2 class="display">{{ 'whyBali.reading.title' | t }}</h2>
       </div>
-      <a class="head-link" routerLink="/insights">
+      <a class="text-link" routerLink="/insights">
         {{ 'common.allInsights' | t }}
         <nz-icon nzType="arrow-right" />
       </a>
@@ -132,11 +132,13 @@
 
     <div class="grid grid-2">
       @for (a of reading; track a.slug; let i = $index) {
-        <a class="read-card" [routerLink]="['/insights', a.slug]" [appReveal]="i * 70">
-          <div class="read-media"><img [src]="a.image" [alt]="a.title | t" loading="lazy" /></div>
+        <a class="read-card photo-card" [routerLink]="['/insights', a.slug]" [appReveal]="i * 70">
+          <div class="photo"><img [src]="a.image" [alt]="a.title | t" loading="lazy" /></div>
           <div class="read-body">
-            <p class="read-meta">
-              {{ categoryKey(a.category) | t }} · {{ 'unit.minutes' | t: { n: a.readMinutes } }}
+            <p class="meta-line">
+              <span class="cat">{{ categoryKey(a.category) | t }}</span>
+              <span class="dot">·</span>
+              {{ 'unit.minutes' | t: { n: a.readMinutes } }}
             </p>
             <h3>{{ a.title | t }}</h3>
             <p class="read-excerpt">{{ a.excerpt | t }}</p>

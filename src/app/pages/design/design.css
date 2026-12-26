@@ -23,6 +23,7 @@
   background: var(--bg-sand);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 @media (min-width: 1000px) { .editor { height: min(78svh, 860px); } }
@@ -54,9 +55,9 @@
 
 .ed-bar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ed-back {
-  width: 36px; height: 36px; flex: none;
+  width: 44px; height: 44px; flex: none;
   display: inline-grid; place-items: center;
-  border-radius: 999px;
+  border-radius: var(--radius-c);
   border: 1px solid var(--line);
   color: var(--ink-2);
 }
@@ -71,27 +72,29 @@
 .ed-zoom {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-c);
   overflow: hidden;
 }
 .ed-zoom button {
   border: 0;
   background: none;
   color: var(--ink-2);
-  padding: 7px 11px;
+  align-self: stretch;
+  padding: 0 13px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 13.5px;
 }
 .ed-zoom button:hover { background: var(--surface-2); }
 .ed-zoom-val { min-width: 54px; font-variant-numeric: tabular-nums; border-inline: 1px solid var(--line) !important; }
 
 .ed-ghost {
-  width: 36px; height: 36px;
+  width: 44px; height: 44px;
   display: inline-grid; place-items: center;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: none;
+  border-radius: var(--radius-c);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
   color: var(--ink-2);
   cursor: pointer;
 }
@@ -266,11 +269,9 @@
 
 .grp-title {
   margin: 0 0 14px;
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--ink);
 }
 .grp-title-sub { margin-top: 22px; }
 .grp-note { margin: 12px 0 0; font-size: 12.4px; line-height: 1.55; color: var(--ink-3); }
@@ -282,13 +283,14 @@
 .preset {
   display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
   text-align: start;
-  padding: 11px 14px;
-  border-radius: var(--radius);
+  padding: 12px 14px;
+  border-radius: var(--radius-c);
   border: 1px solid var(--line);
-  background: var(--surface-2);
+  background: var(--surface);
+  transition: border-color .2s ease, background-color .2s ease;
   cursor: pointer;
 }
-.preset:hover { border-color: var(--brand); }
+.preset:hover { border-color: var(--brand); background: var(--brand-soft); }
 .preset-name { font-size: 14px; font-weight: 600; color: var(--ink); }
 .preset-note { font-size: 12px; color: var(--ink-3); }
 
@@ -299,11 +301,13 @@
 .fld-tight { margin-bottom: 22px; }
 .fld label {
   display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-  font-size: 13px; font-weight: 500; color: var(--ink-2); margin-bottom: 4px;
+  font-size: 14px; font-weight: 500; color: var(--ink-2); margin-bottom: 4px;
 }
 .fld-val { font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; }
 .fld-actual { color: var(--brand); font-weight: 500; margin-inline-start: 4px; }
 .fld nz-slider { margin: 0 4px; }
+/* the numbers under the bedroom slider need a line of their own */
+.fld:has(.ant-slider-with-marks) { margin-bottom: 40px; }
 .fld-room { margin-bottom: 14px; }
 .fld-hint { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: -4px; }
 
@@ -317,42 +321,44 @@
   align-items: flex-start;
   /* buttons default to centred text; the rest of the site reads left */
   text-align: start;
-  padding: 10px 13px;
-  border-radius: var(--radius);
+  padding: 11px 14px;
+  border-radius: var(--radius-c);
   border: 1px solid var(--line);
   background: var(--surface);
   cursor: pointer;
 }
 .pill:hover { border-color: var(--line-strong); }
 .pill.is-on { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
-.pill-name { font-size: 13px; font-weight: 600; color: var(--ink); }
-.pill-sub { font-size: 10.5px; color: var(--ink-3); }
+.pill-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.pill-sub { font-size: 12px; color: var(--ink-3); }
 
 .rows { display: grid; gap: 6px; }
 .row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   text-align: start;
+  min-height: 44px;
   padding: 10px 14px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-c);
   border: 1px solid var(--line);
   background: var(--surface);
   cursor: pointer;
 }
 .row:hover { border-color: var(--line-strong); }
 .row.is-on { border-color: var(--brand); background: var(--brand-soft); }
-.row-name { font-size: 13.8px; font-weight: 500; color: var(--ink); }
-.row-tag { font-size: 11.5px; color: var(--ink-3); }
-.row.is-on .row-tag { color: var(--brand); }
+.row-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+.row-tag { font-size: 12.5px; color: var(--ink-3); }
+.row.is-on .row-tag { color: var(--brand-strong); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 12px 7px 10px;
+  min-height: 38px;
+  padding: 0 14px 0 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink-2);
-  font-size: 12.6px;
+  font-size: 13.5px;
   cursor: pointer;
 }
 .chip:hover:not(:disabled) { border-color: var(--line-strong); }
@@ -375,13 +381,10 @@
 .yield {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
   margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
 }
-.y-label { display: block; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-.y-label sup { font-size: .85em; }
+.yield > div { padding: 12px 14px; border-radius: var(--radius-c); background: var(--surface-2); }
 .y-value { display: block; margin-top: 3px; font-size: 1.5rem; font-weight: 700; color: var(--brand); }
 .y-net { color: var(--ink); }
 
@@ -401,7 +404,6 @@
 @media (min-width: 1000px) { .ed-panel-foot { padding-inline: 22px; } }
 .ed-panel-foot button { flex: 1; }
 .foot-total { display: flex; flex-direction: column; }
-.foot-total span { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
 .foot-total strong { font-size: 1.05rem; color: var(--ink); }
 
 /* ---------- drawing animation ---------- */
@@ -464,15 +466,15 @@
 .room-sub { font-size: .38px; fill: var(--ink-3); opacity: .8; dominant-baseline: middle; }
 
 /* options state the floor area they add */
-.chip-sqm { padding-inline-start: 2px; font-size: 10.5px; color: var(--ink-3); }
-.chip.is-on .chip-sqm { color: var(--brand); }
+.chip-sqm { padding-inline-start: 2px; font-size: 12px; color: var(--ink-3); }
+.chip.is-on .chip-sqm { color: var(--brand-strong); }
 
 /* one-click way out of a coverage warning, for when the rooms are set by hand */
 .ed-status-fix {
   margin-inline-start: auto;
   flex: none;
-  padding: 6px 12px;
-  border-radius: 999px;
+  padding: 7px 12px;
+  border-radius: 10px;
   border: 1px solid var(--warning);
   background: transparent;
   color: var(--warning);
@@ -547,14 +549,15 @@
   flex: 1;
   appearance: none;
   cursor: pointer;
-  padding: 7px 4px;
+  height: 40px;
+  padding: 0 4px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--surface);
   color: var(--ink-3);
   font: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 500;
   white-space: nowrap;
   transition: background-color .18s ease, color .18s ease, border-color .18s ease;
 }
@@ -635,8 +638,7 @@
   margin-top: 22px;
   padding: 16px 18px;
   background: var(--brand-soft);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-c);
 }
 
 .gate-title {
@@ -668,3 +670,11 @@
   color: var(--brand-strong);
 }
 .gate-cta:hover { text-decoration: underline; }
+
+/* on a phone the toolbar's controls share one row */
+@media (max-width: 559px) {
+  .ed-bar-right { gap: 7px; }
+  .ed-zoom button { padding-inline: 10px; }
+  .ed-zoom-val { min-width: 50px; }
+  .ed-send { width: 44px; padding-inline: 0; }
+}

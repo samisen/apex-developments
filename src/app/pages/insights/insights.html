@@ -27,7 +27,7 @@
           <img [src]="lead.image" [alt]="lead.title | t" />
         </div>
         <div class="lead-body">
-          <p class="meta">
+          <p class="meta-line">
             <span class="cat">{{ categoryKey(lead.category) | t }}</span>
             <span class="dot">·</span>
             {{ lead.date | t }}
@@ -36,7 +36,7 @@
           </p>
           <h2 class="title-md">{{ lead.title | t }}</h2>
           <p class="excerpt">{{ lead.excerpt | t }}</p>
-          <span class="go">
+          <span class="text-link">
             {{ 'insights.readArticle' | t }}
             <nz-icon nzType="arrow-right" />
           </span>
@@ -65,19 +65,19 @@
         <p class="listing-empty">{{ 'insights.noneForArea' | t }}</p>
       }
       @for (a of rest(); track a.slug; let i = $index) {
-        <a class="card" [routerLink]="['/insights', a.slug]" [appReveal]="(i % 3) * 70">
-          <div class="card-media">
+        <a class="photo-card" [routerLink]="['/insights', a.slug]" [appReveal]="(i % 3) * 70">
+          <div class="photo">
             <img [src]="a.image" [alt]="a.title | t" loading="lazy" />
           </div>
           <div class="card-body">
-            <p class="meta">
+            <p class="meta-line">
               <span class="cat">{{ categoryKey(a.category) | t }}</span>
               <span class="dot">·</span>
               {{ 'unit.minutes' | t: { n: a.readMinutes } }}
             </p>
             <h3>{{ a.title | t }}</h3>
             <p class="excerpt">{{ a.excerpt | t }}</p>
-            <span class="card-date">{{ a.date | t }}</span>
+            <span class="card-date field-label">{{ a.date | t }}</span>
           </div>
         </a>
       }

@@ -64,6 +64,9 @@
   --shadow-sm: 0 1px 2px rgba(26, 26, 26, .04), 0 4px 14px rgba(26, 26, 26, .05);
   --shadow-md: 0 8px 30px rgba(26, 26, 26, .09);
   --shadow-lg: 0 24px 60px rgba(26, 26, 26, .13);
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  /* the soft ring round a field that has the focus */
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
   --overlay: linear-gradient(180deg, rgba(20,20,19,.14) 0%, rgba(20,20,19,.52) 55%, rgba(20,20,19,.84) 100%);
 
   /* type */
@@ -77,7 +80,10 @@
   /* layout */
   --container: 1240px;
   --gutter: 20px;
-  --radius: 14px;
+  /* rounding: small things inside big things get the smaller radius */
+  --radius-s: 8px;
+  --radius-c: 12px;
+  --radius: 16px;
   --radius-lg: 22px;
   --header-h: 76px;
 }
@@ -359,7 +365,11 @@ h1.display { font-size: clamp(2.9rem, 11.5vw, 4.3rem); }
   gap: 8px;
   line-height: 1.2;
   font-weight: 500;
+  border-radius: var(--radius-c);
 }
+.ant-btn.ant-btn-sm { border-radius: var(--radius-s); }
+.ant-btn-default:not(.ant-btn-background-ghost, :disabled) { background: var(--surface); box-shadow: var(--shadow-sm); }
+.ant-btn-default:not(.ant-btn-background-ghost, :disabled, :hover, :focus) { border-color: var(--line-strong); color: var(--ink); }
 .ant-btn.ant-btn-block { display: flex; }
 /* antd sizes buttons with vertical padding + line-height; both fight flex
    centring, and the lg padding is asymmetric (0.01px top / 5.6px bottom). */
@@ -375,7 +385,9 @@ h1.display { font-size: clamp(2.9rem, 11.5vw, 4.3rem); }
 .ant-btn > span + .anticon,
 .ant-btn > .ant-btn-loading-icon + span,
 .ant-btn > span + .ant-btn-loading-icon { margin-inline-start: 0; }
-.ant-btn-lg { height: 48px; padding-inline: 26px; font-size: 15px; }
+.ant-btn { padding-inline: 20px; }
+.ant-btn.ant-btn-sm { padding-inline: 12px; }
+.ant-btn.ant-btn-lg { padding-inline: 26px; font-size: 15.5px; }
 .ant-btn-primary { box-shadow: none; }
 
 .ant-tag { border-radius: 999px; padding-inline: 10px; font-weight: 500; }
@@ -411,10 +423,15 @@ h1.display { font-size: clamp(2.9rem, 11.5vw, 4.3rem); }
 .ant-tabs > .ant-tabs-nav { min-width: 0; }
 
 /* FAQ collapse, ghost variant */
-.faq .ant-collapse-item { border-bottom: 1px solid var(--line) !important; }
+.ant-collapse.ant-collapse-ghost.faq {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.faq .ant-collapse-item + .ant-collapse-item { border-top: 1px solid var(--line) !important; }
+.faq .ant-collapse-header { transition: background-color .2s ease; }
+.faq .ant-collapse-header:hover { background: var(--surface-2); }
 .faq .ant-collapse-header {
-  padding-inline: 0 !important;
-  padding-block: 20px !important;
+  padding: 18px 22px !important;
   font-size: 16px;
   font-weight: 500;
   color: var(--ink) !important;
@@ -424,7 +441,7 @@ h1.display { font-size: clamp(2.9rem, 11.5vw, 4.3rem); }
    indented 16px past its own heading. */
 .faq .ant-collapse-body,
 .faq .ant-collapse-content-box {
-  padding: 0 0 22px !important;
+  padding: 0 22px 20px !important;
 }
 
 /* villa study modal (rendered outside the page component's scope) */
@@ -455,7 +472,7 @@ h1.display { font-size: clamp(2.9rem, 11.5vw, 4.3rem); }
 .send-drawer .send-summary {
   margin: 0 0 22px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-c);
   background: var(--surface-2);
   border: 1px solid var(--line);
   font-family: var(--font-sans);
@@ -463,6 +480,7 @@ h1.display { font-size: clamp(2.9rem, 11.5vw, 4.3rem); }
   line-height: 1.7;
   color: var(--ink-2);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .send-drawer .optional { font-weight: 400; color: var(--ink-3); font-size: 11.5px; margin-inline-start: 6px; }
 .send-drawer .send-or {
@@ -518,7 +536,12 @@ h1.display { font-size: clamp(2.9rem, 11.5vw, 4.3rem); }
 
 /* ---- segmented ---- */
 
-.ant-segmented { background: var(--surface-3); color: var(--ink-2); }
+.ant-segmented { padding: 3px; border-radius: var(--radius-c); background: var(--surface-3); color: var(--ink-2); }
+.ant-segmented:not(.ant-segmented-disabled):is(:hover, :focus) { background: var(--surface-3); }
+.ant-segmented-item, .ant-segmented-thumb { border-radius: 9px; }
+.ant-segmented-item-label { min-height: 38px; font-size: 14.5px; line-height: 38px; }
+.ant-segmented-sm .ant-segmented-item-label { min-height: 28px; padding-inline: 12px; font-size: 13px; line-height: 28px; }
+.ant-segmented-item-selected { box-shadow: var(--shadow-sm); font-weight: 500; }
 .ant-segmented-thumb,
 .ant-segmented-item-selected { background: var(--surface); color: var(--ink); }
 .ant-segmented-item:hover:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled) { color: var(--ink); }
@@ -536,8 +559,13 @@ h1.display { font-size: clamp(2.9rem, 11.5vw, 4.3rem); }
 .ant-select-selection-placeholder { color: var(--ink-3); }
 .ant-select-arrow,
 .ant-select-clear { color: var(--ink-3); background: transparent; }
-.ant-select-dropdown { background: var(--surface); }
-.ant-select-item { color: var(--ink-2); }
+.ant-select-dropdown { padding: 6px; border-radius: var(--radius-c); background: var(--surface); box-shadow: var(--shadow-md); }
+.ant-select-item { align-items: center; min-height: 40px; border-radius: var(--radius-s); color: var(--ink-2); }
+.ant-select-multiple:not(.ant-select-sm) .ant-select-selector { display: flex; align-items: center; min-height: 44px; }
+.ant-select-multiple:not(.ant-select-sm) .ant-select-selection-wrap { align-self: center; }
+.ant-select-multiple:not(.ant-select-sm) .ant-select-selection-placeholder { top: 50%; transform: translateY(-50%); }
+.ant-select.ant-select-multiple .ant-select-selection-item { border: 0; border-radius: var(--radius-s); background: var(--brand-soft); color: var(--ink); }
+.ant-select-multiple .ant-select-selection-item-remove { color: var(--ink-3); }
 .ant-select-item-option-active:not(.ant-select-item-option-disabled) { background: var(--surface-2); }
 .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
   background: var(--brand-soft);
@@ -564,6 +592,26 @@ textarea.ant-input::placeholder,
   opacity: 1;
 }
 
+/* One outline for every field: a clear edge at rest, the brand and a soft ring
+   while it has the focus, and the danger colour when it needs another look. */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select:not(.ant-select-customize-input) .ant-select-selector { border-radius: var(--radius-c); }
+.ant-input-affix-wrapper > input.ant-input { border-radius: 0; background: transparent; }
+textarea.ant-input { min-height: 112px; padding-block: 11px; line-height: 1.55; }
+:is(.ant-input, .ant-input-affix-wrapper):not(.ant-input-borderless, [disabled]):hover,
+.ant-select:not(.ant-select-disabled, .ant-select-customize-input):hover .ant-select-selector { border-color: var(--line-strong); }
+.ant-input:not(.ant-input-borderless):focus,
+.ant-input-affix-wrapper:focus-within,
+.ant-select-focused:not(.ant-select-disabled, .ant-select-customize-input, .ant-select-borderless) .ant-select-selector {
+  border-color: var(--brand) !important;
+  box-shadow: var(--focus-ring) !important;
+}
+.ant-input-affix-wrapper > input.ant-input:focus { box-shadow: none; }
+:is(.ant-input-status-error, .ant-input-affix-wrapper-status-error):not(:focus, :focus-within),
+.ant-select-status-error:not(.ant-select-focused) .ant-select-selector { border-color: var(--danger) !important; }
+.ant-input-prefix, .ant-input-suffix { color: var(--ink-3); }
+
 /* The browser locks the background of an autofilled field, so the only way to
    recolour it is an inset shadow large enough to cover the box. */
 input:-webkit-autofill,
@@ -588,12 +636,49 @@ select:-webkit-autofill {
   background: var(--brand);
   border-color: var(--brand);
 }
-.ant-form-item-label > label { color: var(--ink-2); }
+.ant-checkbox-wrapper { line-height: 1.5; }
+.ant-checkbox { top: .15em; align-self: flex-start; }
+.ant-form-item-label > label { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+
+/* ---- slider ---- */
+
+.ant-slider-rail, .ant-slider:hover .ant-slider-rail { background: var(--surface-3); }
+.ant-slider-track, .ant-slider:hover .ant-slider-track { background: var(--brand); }
+.ant-slider-rail, .ant-slider-track { border-radius: 99px; }
+.ant-slider-handle,
+.ant-slider:hover .ant-slider-handle:not(.ant-tooltip-open) {
+  border: 2px solid var(--brand); background: var(--surface); box-shadow: var(--shadow-sm);
+}
+.ant-slider-handle:is(:focus, :focus-visible, .ant-tooltip-open) { border-color: var(--brand); box-shadow: var(--focus-ring) !important; }
+.ant-slider-dot { border-color: var(--line-strong); background: var(--surface); }
+.ant-slider-dot-active { border-color: var(--brand); }
+.ant-slider-mark-text { font-size: 13px; color: var(--ink-3); }
+.ant-slider-mark-text-active { color: var(--ink-2); }
+
+/* ---- progress ring ---- */
+
+.ant-progress-circle .ant-progress-circle-path { stroke: var(--brand) !important; }
+.ant-progress-circle .ant-progress-circle-trail { stroke: var(--surface-3) !important; }
+
+/* ---- carousel ---- */
+/* ng-zorro fixes the height from the first slide before its picture has
+   loaded, which left the project gallery one pixel tall. The picture decides. */
+
+.shots :is(.slick-list, .slick-track, .slick-slide) { height: auto !important; }
+
+/* ---- tabs ---- */
+
+.ant-tabs { color: var(--ink-2); }
+.ant-tabs-tab { font-weight: 500; }
+.ant-tabs-top > .ant-tabs-nav::before { border-bottom-color: var(--line); }
 .ant-form-item-explain-error { color: var(--danger); }
+.ant-form-item-explain { padding-top: 4px; font-size: 13.5px; }
+.ant-form-item-with-help { margin-bottom: 14px; }
 
 /* ---- misc chrome ---- */
 
 .ant-tooltip-inner { background: var(--surface-3); color: var(--ink); }
+.ant-tooltip-arrow-content { --antd-arrow-background-color: var(--surface-3); }
 .ant-tooltip-arrow-content::before { background: var(--surface-3); }
 .ant-empty-description { color: var(--ink-3); }
 
@@ -609,9 +694,8 @@ select:-webkit-autofill {
   margin: 0;
   border-radius: 999px;
   padding: 2px 11px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: .04em;
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink-2);
@@ -630,3 +714,140 @@ select:-webkit-autofill {
 .ant-tag.tag-status.is-construction { color: var(--ink); }
 .ant-tag.tag-status.is-reserved,
 .ant-tag.tag-status.is-coming-soon { color: var(--ink-3); }
+
+/* ===========================================================================
+   Shared components
+
+   One definition for each thing the pages repeat. A page stylesheet only says
+   where a component sits; how it looks is decided here.
+   ======================================================================== */
+
+/* ---- links that look like buttons; ng-zorro's own are matched to these ---- */
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: 52px; padding-inline: 26px;
+  border: 1px solid transparent; border-radius: var(--radius-c);
+  font-size: 15.5px; font-weight: 500; line-height: 1.25;
+  white-space: nowrap; text-decoration: none;
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease;
+}
+.button-light { background: #f7f4ec; color: #1a1a1a; }
+.button-light:hover { background: #fff; color: #1a1a1a; }
+/* over a photograph */
+.button-glass { height: 44px; padding-inline: 20px; background: rgba(247, 244, 236, .12); border-color: rgba(247, 244, 236, .38); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.button-glass:hover { background: rgba(247, 244, 236, .22); border-color: rgba(247, 244, 236, .6); color: #fff; }
+
+/* ---- a link with an arrow after it ---- */
+
+.text-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14.5px; font-weight: 500; white-space: nowrap; text-decoration: none;
+  color: var(--brand);
+}
+.text-link:hover { color: var(--brand-strong); }
+.text-link > nz-icon { font-size: 13px; transition: transform .3s ease; }
+:is(.text-link, .photo-card, .card):hover .text-link > nz-icon,
+.text-link:hover > nz-icon { transform: translateX(4px); }
+
+/* ---- the name of a fact, a field or a detail ---- */
+/* Sentence case on purpose. The letterspaced capitals belong to the eyebrow
+   above a heading; a label has to be read, not noticed. */
+
+.field-label {
+  font-size: 13px; font-weight: 500; line-height: 1.45;
+  letter-spacing: 0; text-transform: none;
+  color: var(--ink-3);
+}
+.field-label sup { font-size: .9em; }
+
+/* a line above a title: category, date, place */
+.meta-line {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px;
+  margin: 0 0 10px;
+  font-size: 13px; font-weight: 500; line-height: 1.45;
+  color: var(--ink-3);
+}
+.meta-line .cat { padding: 2px 10px; border-radius: 99px; background: var(--brand-soft); color: var(--brand-strong); }
+.meta-line .dot { opacity: .5; }
+.meta-line .cat + .dot { display: none; }
+
+/* ---- icon tile, and the card it usually opens ---- */
+
+.icon-tile {
+  display: inline-grid; place-items: center; flex: none;
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--brand-soft); color: var(--brand-strong);
+  font-size: 18px; line-height: 1;
+}
+
+.icon-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-content: start;
+  height: 100%; padding: 24px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.icon-card h3 { align-self: center; margin: 0; font-size: 1.06rem; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.icon-card p { grid-column: 1 / -1; margin: 14px 0 0; font-size: 14.5px; line-height: 1.65; color: var(--ink-2); }
+
+/* ---- a panel, and rows grouped inside one ---- */
+
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.panel-rows { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.panel-rows > * + * { border-top: 1px solid var(--line); }
+
+/* ---- a card led by a photograph ---- */
+
+.photo-card {
+  display: flex; flex-direction: column; height: 100%; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  color: inherit; text-decoration: none;
+  transition: transform .35s var(--ease), border-color .3s ease, box-shadow .3s ease;
+}
+.photo-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-md); color: inherit; }
+.photo-card .photo { aspect-ratio: 16 / 10; overflow: hidden; background: var(--surface-3); }
+.photo-card .photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+.photo-card h3 { margin: 0; font-size: 1.08rem; font-weight: 600; line-height: 1.35; color: var(--ink); }
+@media (hover: hover) and (min-width: 768px) {
+  .photo-card:hover { transform: translateY(-3px); }
+  .photo-card:hover .photo img { transform: scale(1.05); }
+}
+
+/* ---- lists ---- */
+
+.check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+.check-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px; font-size: 14.5px; line-height: 22px; color: var(--ink-2); }
+.check-list nz-icon {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--brand-soft); color: var(--brand-strong); font-size: 11px;
+}
+
+.chip-row { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+.chip-row li {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px;
+  border: 1px solid var(--line); border-radius: 99px; background: var(--surface);
+  font-size: 13px; line-height: 1.4; color: var(--ink-2);
+}
+.chip-row nz-icon { font-size: 11px; color: var(--brand); }
+
+/* the WhatsApp button stands clear of a project page's action bar */
+@media (max-width: 1039px) {
+  body:has(.mobile-bar) .fab { inset-block-end: calc(90px + env(safe-area-inset-bottom)); }
+}
+
+/* ---- where a number came from ---- */
+
+.source-note {
+  margin: 28px 0 0; max-width: 80ch; padding-inline-start: 14px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--brand) 42%, transparent);
+  font-size: 12.5px; line-height: 1.65; color: var(--ink-3);
+}
+
+/* ---- keyboard focus, the same on everything ---- */
+
+:is(a, button, summary, select, [role='button']):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+svg [role='button']:focus-visible { outline: none; }

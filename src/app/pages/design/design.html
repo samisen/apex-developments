@@ -344,11 +344,11 @@
 
           <div class="yield">
             <div>
-              <span class="y-label">{{ 'detail.indicativeGross' | t }}<sup>*</sup></span>
+              <span class="field-label">{{ 'detail.indicativeGross' | t }}<sup>*</sup></span>
               <span class="y-value mono">{{ s.grossYield.toFixed(1) }}%</span>
             </div>
             <div>
-              <span class="y-label">{{ 'design.netAfterCosts' | t }}</span>
+              <span class="field-label">{{ 'design.netAfterCosts' | t }}</span>
               <span class="y-value mono y-net">{{ s.netYield.toFixed(1) }}%</span>
             </div>
           </div>
@@ -378,7 +378,7 @@
       <!-- sticky action -->
       <div class="ed-panel-foot">
         <div class="foot-total">
-          <span>{{ 'design.total' | t }}</span>
+          <span class="field-label">{{ 'design.total' | t }}</span>
           <strong class="mono">{{ money(s.total, true) }}</strong>
         </div>
         <button nz-button nzType="primary" nzSize="large" (click)="openSend()">

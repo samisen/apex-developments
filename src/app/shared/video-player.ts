@@ -99,9 +99,8 @@ import { CmsService } from '../core/cms/cms.service';
       .cover:active .play { transform: scale(.96); }
 
       .cover-label {
-        font-size: 12px;
-        letter-spacing: .14em;
-        text-transform: uppercase;
+        font-size: 14.5px;
+        font-weight: 500;
         text-align: center;
         color: rgba(255, 255, 255, .85);
         text-shadow: 0 1px 8px rgba(0, 0, 0, .5);

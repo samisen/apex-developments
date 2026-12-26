@@ -29,7 +29,7 @@
         </div>
 
         <div class="hero-price">
-          <span class="hp-label">{{ 'detail.entryFrom' | t }}</span>
+          <span class="field-label">{{ 'detail.entryFrom' | t }}</span>
           <span class="hp-value mono">{{ money(p.priceFromUsd) }}</span>
           @if (p.unitsTotal > 1) {
             <span class="hp-note">{{ 'detail.unitsAvailable' | t: { available: p.unitsAvailable, total: p.unitsTotal } }}</span>
@@ -69,35 +69,37 @@
 
   <!-- ============ KEY FACTS ============ -->
   <section class="facts-bar">
-    <div class="container facts-grid">
+    <div class="container">
+    <div class="facts-grid panel">
       <div class="fact">
-        <span class="f-label">{{ 'detail.land' | t }}</span>
+        <span class="field-label">{{ 'detail.land' | t }}</span>
         <span class="f-value mono">{{ p.landSqm }} m&sup2;</span>
       </div>
       @if (p.builtSqm > 0) {
         <div class="fact">
-          <span class="f-label">{{ 'detail.builtArea' | t }}</span>
+          <span class="field-label">{{ 'detail.builtArea' | t }}</span>
           <span class="f-value mono">{{ p.builtSqm }} m&sup2;</span>
         </div>
         <div class="fact">
-          <span class="f-label">{{ 'detail.bedrooms' | t }}</span>
+          <span class="field-label">{{ 'detail.bedrooms' | t }}</span>
           <span class="f-value mono">{{ p.bedrooms }}</span>
         </div>
       }
       <div class="fact">
-        <span class="f-label">{{ 'projectCard.lease' | t }}</span>
+        <span class="field-label">{{ 'projectCard.lease' | t }}</span>
         <span class="f-value mono">{{ 'projectCard.leaseYears' | t: { years: p.leaseYears, extension: p.leaseExtensionYears } }}</span>
       </div>
       <div class="fact">
-        <span class="f-label">{{ 'projectCard.handover' | t }}</span>
+        <span class="field-label">{{ 'projectCard.handover' | t }}</span>
         <span class="f-value mono">{{ p.handover | t }}</span>
       </div>
       @if (p.projectedGrossYield > 0) {
         <div class="fact">
-          <span class="f-label">{{ 'detail.indicativeGross' | t }}<sup>*</sup></span>
+          <span class="field-label">{{ 'detail.indicativeGross' | t }}<sup>*</sup></span>
           <span class="f-value mono accent">{{ p.projectedGrossYield }}%</span>
         </div>
       }
+    </div>
     </div>
   </section>
 
@@ -114,7 +116,7 @@
             </div>
 
             <h3 class="sub">{{ 'detail.included' | t }}</h3>
-            <ul class="features">
+            <ul class="features check-list">
               @for (f of p.features; track f) {
                 <li><nz-icon nzType="check" /> {{ f | t }}</li>
               }
@@ -126,19 +128,19 @@
                 <p>{{ a.description | t }}</p>
                 <div class="area-metrics">
                   <div>
-                    <span class="am-label">{{ 'detail.avgNightly' | t }}</span>
+                    <span class="field-label">{{ 'detail.avgNightly' | t }}</span>
                     <span class="am-value mono">&#36;{{ a.avgNightlyRateUsd }}</span>
                   </div>
                   <div>
-                    <span class="am-label">{{ 'detail.areaOccupancy' | t }}</span>
+                    <span class="field-label">{{ 'detail.areaOccupancy' | t }}</span>
                     <span class="am-value mono">{{ (a.occupancy * 100).toFixed(0) }}%</span>
                   </div>
                   <div>
-                    <span class="am-label">{{ 'detail.airportDrive' | t }}</span>
+                    <span class="field-label">{{ 'detail.airportDrive' | t }}</span>
                     <span class="am-value mono">{{ 'unit.minutes' | t: { n: a.driveToAirportMin } }}</span>
                   </div>
                 </div>
-                <a class="area-link" routerLink="/areas" [fragment]="a.id">
+                <a class="text-link" routerLink="/areas" [fragment]="a.id">
                   {{ 'detail.areaGuide' | t }}
                   <nz-icon nzType="arrow-right" />
                 </a>
@@ -162,9 +164,9 @@
 
             <nz-timeline class="tl">
               @for (t of p.timeline; track t.date) {
-                <nz-timeline-item [nzColor]="t.progress <= p.progress ? '#4b5344' : '#c0bbaa'">
+                <nz-timeline-item [nzColor]="t.progress <= p.progress ? 'var(--brand)' : 'var(--line-strong)'">
                   <div class="tl-item">
-                    <span class="tl-date mono">{{ t.date | t }}</span>
+                    <span class="field-label mono">{{ t.date | t }}</span>
                     <h4>{{ t.title | t }}</h4>
                     <p>{{ t.note | t }}</p>
                   </div>
@@ -228,7 +230,7 @@
 
                 <div class="model-output">
                   <div class="mo-headline">
-                    <span class="mo-label">{{ 'detail.indicativeGross' | t }}<sup>*</sup></span>
+                    <span class="field-label">{{ 'detail.indicativeGross' | t }}<sup>*</sup></span>
                     <span class="mo-value mono">{{ grossYield().toFixed(1) }}%</span>
                   </div>
 
@@ -267,11 +269,11 @@
 
                   <div class="mo-foot">
                     <div>
-                      <span class="mof-label">{{ 'detail.payback' | t }}</span>
+                      <span class="field-label">{{ 'detail.payback' | t }}</span>
                       <span class="mof-value mono">{{ 'unit.years' | t: { n: payback().toFixed(1) } }}</span>
                     </div>
                     <div>
-                      <span class="mof-label">{{ 'detail.overLease' | t }}</span>
+                      <span class="field-label">{{ 'detail.overLease' | t }}</span>
                       <span class="mof-value mono">{{ money(overLease(), true) }}</span>
                     </div>
                   </div>
@@ -288,7 +290,7 @@
       <aside class="body-aside">
         <div class="aside-sticky">
           <div class="quote-card">
-            <span class="qc-label">{{ 'detail.entryFrom' | t }}</span>
+            <span class="field-label">{{ 'detail.entryFrom' | t }}</span>
             <span class="qc-price mono">{{ money(p.priceFromUsd) }}</span>
 
             <dl class="qc-rows">
@@ -336,7 +338,7 @@
     <div class="container">
       <div class="rel-head" appReveal>
         <h2 class="title-md">{{ 'detail.related' | t }}</h2>
-        <a class="rel-link" routerLink="/projects">
+        <a class="text-link" routerLink="/projects">
           {{ 'common.allProjects' | t }}
           <nz-icon nzType="arrow-right" />
         </a>
@@ -354,7 +356,7 @@
   <!-- ---------- mobile action bar ---------- -->
   <div class="mobile-bar">
     <div class="mb-price">
-      <span class="mb-label">{{ 'projectCard.from' | t }}</span>
+      <span class="field-label">{{ 'projectCard.from' | t }}</span>
       <span class="mb-value mono">{{ money(p.priceFromUsd, true) }}</span>
     </div>
     <a nz-button nzType="primary" nzSize="large" routerLink="/contact">{{ 'detail.requestPackShort' | t }}</a>

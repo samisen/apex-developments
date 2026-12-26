@@ -7,7 +7,7 @@
   </div>
 
   <div class="body">
-    <p class="meta">
+    <p class="meta-line">
       <nz-icon nzType="environment" />
       {{ areaName() | t }}
       <span class="dot">·</span>
@@ -19,26 +19,26 @@
 
     <dl class="facts">
       <div>
-        <dt>{{ (project().status === 'delivered' ? 'projectCard.deliveredAt' : 'projectCard.budgetedAt') | t }}</dt>
+        <dt class="field-label">{{ (project().status === 'delivered' ? 'projectCard.deliveredAt' : 'projectCard.budgetedAt') | t }}</dt>
         <dd class="mono strong">{{ band() }}</dd>
       </div>
       @if (project().projectedNetYield > 0) {
         <div>
-          <dt>{{ 'projectCard.netYield' | t }}<sup>*</sup></dt>
+          <dt class="field-label">{{ 'projectCard.netYield' | t }}<sup>*</sup></dt>
           <dd class="mono strong accent">{{ project().projectedNetYield }}%</dd>
         </div>
       }
       <div>
-        <dt>{{ 'projectCard.lease' | t }}</dt>
+        <dt class="field-label">{{ 'projectCard.lease' | t }}</dt>
         <dd class="mono">{{ 'projectCard.leaseYears' | t: { years: project().leaseYears, extension: project().leaseExtensionYears } }}</dd>
       </div>
       <div>
-        <dt>{{ 'projectCard.handover' | t }}</dt>
+        <dt class="field-label">{{ 'projectCard.handover' | t }}</dt>
         <dd class="mono">{{ project().handover | t }}</dd>
       </div>
     </dl>
 
-    <span class="go">
+    <span class="go text-link">
       {{ 'projectCard.view' | t }}
       <nz-icon nzType="arrow-right" />
     </span>

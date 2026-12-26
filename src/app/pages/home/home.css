@@ -111,8 +111,7 @@
 }
 
 .hero-count {
-  font-size: 12px;
-  letter-spacing: .08em;
+  font-size: 13px;
   color: #fff;
 }
 .hero-of { color: rgba(255, 255, 255, .55); margin-inline-start: 3px; }
@@ -134,24 +133,14 @@
 .hero-rail:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
 .hero-place {
-  font-size: 12px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, .78);
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, .86);
   white-space: nowrap;
 }
 
-.hero-explore {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: #fff;
-  text-decoration: none;
-}
+.hero-explore { align-self: flex-start; }
+@media (min-width: 620px) { .hero-explore { align-self: center; } }
 .hero-explore-ico { transform: rotate(90deg); transition: transform .25s ease; }
 .hero-explore:hover .hero-explore-ico { transform: rotate(90deg) translateX(3px); }
 
@@ -224,22 +213,21 @@
   color: var(--ink-2);
 }
 
-.chapter-links { margin: 0; padding: 0; list-style: none; }
-
 .chapter-links a {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 17px 20px;
   color: var(--ink);
   text-decoration: none;
   font-size: 1rem;
-  transition: color .2s ease, border-color .2s ease;
+  font-weight: 500;
+  transition: color .2s ease, background-color .2s ease;
 }
-.chapter-links a:hover { color: var(--brand); border-color: var(--brand); }
-.chapter-links nz-icon { font-size: 13px; transition: transform .2s ease; }
+.chapter-links a:hover { color: var(--brand); background: var(--surface-2); }
+.chapter-links a:focus-visible { outline-offset: -3px; border-radius: var(--radius); }
+.chapter-links nz-icon { font-size: 13px; color: var(--brand); transition: transform .2s ease; }
 .chapter-links a:hover nz-icon { transform: translateX(4px); }
 
 /* ======================================= 03. design · build · manage ==== */
@@ -392,18 +380,5 @@
   color: rgba(255, 255, 255, .8);
 }
 
-.final-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, .5);
-  color: #fff;
-  text-decoration: none;
-  font-size: 1rem;
-  font-weight: 500;
-  transition: border-color .2s ease;
-}
-.final-cta:hover { border-color: #fff; }
 .final-cta nz-icon { font-size: 13px; transform: rotate(-45deg); transition: transform .2s ease; }
 .final-cta:hover nz-icon { transform: rotate(-45deg) translateX(3px); }

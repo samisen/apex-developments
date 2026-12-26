@@ -49,7 +49,7 @@
           <p class="detail-tag">{{ a.tagline | t }}</p>
           <p class="detail-desc">{{ a.description | t }}</p>
 
-          <ul class="detail-for">
+          <ul class="detail-for chip-row">
             @for (b of a.bestFor; track b) {
               <li><nz-icon nzType="check" /> {{ b | t }}</li>
             }
@@ -57,29 +57,29 @@
 
           <dl class="detail-nums">
             <div>
-              <dt>{{ 'locations.landRate' | t }}</dt>
+              <dt class="field-label">{{ 'locations.landRate' | t }}</dt>
               <dd class="mono">{{ money(a.landPriceArePerYearUsd) }}</dd>
             </div>
             <div>
-              <dt>{{ 'locations.nightly' | t }}</dt>
+              <dt class="field-label">{{ 'locations.nightly' | t }}</dt>
               <dd class="mono">{{ money(a.avgNightlyRateUsd) }}</dd>
             </div>
             <div>
-              <dt>{{ 'locations.airport' | t }}</dt>
+              <dt class="field-label">{{ 'locations.airport' | t }}</dt>
               <dd class="mono">{{ 'locations.minutes' | t: { min: a.driveToAirportMin } }}</dd>
             </div>
             <div>
-              <dt>{{ 'locations.indicative' | t }}<sup>*</sup></dt>
+              <dt class="field-label">{{ 'locations.indicative' | t }}<sup>*</sup></dt>
               <dd class="mono accent">{{ indicativeYield(a) }}%</dd>
             </div>
           </dl>
 
           <!-- What living there is actually like: the same seven lines for
                every area, so eight of them can be compared. -->
-          <dl class="detail-life">
+          <dl class="detail-life panel panel-rows">
             @for (f of facets; track f.key) {
               <div class="life-row">
-                <dt><nz-icon [nzType]="f.icon" />{{ 'facet.' + f.key | t }}</dt>
+                <dt class="field-label"><nz-icon [nzType]="f.icon" />{{ 'facet.' + f.key | t }}</dt>
                 <dd>{{ 'area.' + a.id + '.life.' + f.key | t }}</dd>
               </div>
             }

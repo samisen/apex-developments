@@ -36,8 +36,9 @@ import { WhatsappService } from '../core/whatsapp.service';
         display: inline-flex;
         align-items: center;
         gap: 9px;
-        padding: 13px 18px;
-        border-radius: 999px;
+        height: 52px;
+        padding: 0 20px;
+        border-radius: var(--radius);
         background: #25d366;
         color: #05301a;
         font-size: 14.5px;
@@ -53,7 +54,7 @@ import { WhatsappService } from '../core/whatsapp.service';
       /* on a phone the label would crowd the sticky bars on project pages */
       .fab-label { display: none; }
       @media (min-width: 620px) { .fab-label { display: inline; } }
-      @media (max-width: 619px) { .fab { padding: 14px; } }
+      @media (max-width: 619px) { .fab { width: 52px; padding: 0; justify-content: center; } }
     `,
   ],
 })

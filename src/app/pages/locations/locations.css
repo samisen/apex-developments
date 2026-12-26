@@ -29,6 +29,7 @@
   border-radius: var(--radius);
   padding: 6px;
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 @media (min-width: 1000px) {
   .place-list { position: sticky; top: calc(var(--header-h) + 20px); }
@@ -63,7 +64,7 @@
 
 .place-sub {
   grid-column: 1;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--ink-3);
 }
 
@@ -82,6 +83,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
@@ -122,43 +124,17 @@
   color: var(--ink-2);
 }
 
-.detail-for {
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.detail-for li {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  font-size: 12.5px;
-  color: var(--ink-2);
-}
-.detail-for nz-icon { font-size: 10px; color: var(--brand); }
+.detail-for { margin-top: 18px; }
 
 .detail-nums {
   margin: 22px 0 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 18px;
-  padding: 18px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  gap: 10px;
 }
+.detail-nums > div { padding: 14px 16px; border-radius: var(--radius-c); background: var(--surface-2); }
 @media (min-width: 680px) { .detail-nums { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-.detail-nums dt {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  color: var(--ink-3);
-}
 .detail-nums dd {
   margin: 4px 0 0;
   font-size: 16px;
@@ -169,28 +145,23 @@
 
 /* ---------- what living there is like ---------- */
 
-.detail-life { margin: 0; display: grid; }
+.detail-life { margin: 16px 0 0; box-shadow: none; }
 
 .life-row {
   display: grid;
-  grid-template-columns: 124px minmax(0, 1fr);
+  grid-template-columns: 150px minmax(0, 1fr);
   gap: 16px;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 14px 18px;
 }
-.life-row:last-child { border-bottom: 0; }
 
 .life-row dt {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+  gap: 9px;
+  align-self: start;
+  line-height: 1.7;
 }
-.life-row dt nz-icon { font-size: 13px; color: var(--brand); }
+.life-row dt nz-icon { font-size: 15px; color: var(--brand); }
 
 .life-row dd {
   margin: 0;

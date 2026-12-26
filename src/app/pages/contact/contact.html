@@ -146,23 +146,23 @@
 
         <ul class="info-list">
           <li>
-            <nz-icon nzType="whats-app" />
+            <nz-icon class="icon-tile" nzType="whats-app" />
             <div>
-              <span class="il-label">WhatsApp</span>
+              <span class="field-label">WhatsApp</span>
               <a [href]="whatsapp.url()" target="_blank" rel="noopener noreferrer">{{ brand.whatsapp }}</a>
             </div>
           </li>
           <li>
-            <nz-icon nzType="mail" />
+            <nz-icon class="icon-tile" nzType="mail" />
             <div>
-              <span class="il-label">{{ 'contact.email' | t }}</span>
+              <span class="field-label">{{ 'contact.email' | t }}</span>
               <a [href]="'mailto:' + brand.email">{{ brand.email }}</a>
             </div>
           </li>
           <li>
-            <nz-icon nzType="environment" />
+            <nz-icon class="icon-tile" nzType="environment" />
             <div>
-              <span class="il-label">{{ 'footer.office' | t }}</span>
+              <span class="field-label">{{ 'footer.office' | t }}</span>
               <span>
                 @for (line of brand.address; track line) {
                   {{ line }}<br />
@@ -171,9 +171,9 @@
             </div>
           </li>
           <li>
-            <nz-icon nzType="clock-circle" />
+            <nz-icon class="icon-tile" nzType="clock-circle" />
             <div>
-              <span class="il-label">{{ 'contact.hours' | t }}</span>
+              <span class="field-label">{{ 'contact.hours' | t }}</span>
               <span>{{ brand.hours | t }}</span>
             </div>
           </li>

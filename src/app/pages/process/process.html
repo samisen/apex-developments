@@ -16,16 +16,16 @@
 
     <div class="models">
       @for (m of models; track m.id; let i = $index) {
-        <article class="model" [appReveal]="i * 60">
-          <nz-icon [nzType]="m.icon" class="model-icon" />
+        <article class="model icon-card" [appReveal]="i * 60">
+          <nz-icon [nzType]="m.icon" class="icon-tile" />
           <h3>{{ 'models.' + m.id + '.title' | t }}</h3>
           <p>{{ 'models.' + m.id + '.text' | t }}</p>
           @if (m.link) {
-            <a class="model-cta" [routerLink]="m.link">
+            <a class="text-link" [routerLink]="m.link">
               {{ 'models.' + m.id + '.cta' | t }} <nz-icon nzType="arrow-right" />
             </a>
           } @else {
-            <a class="model-cta" routerLink="/contact">
+            <a class="text-link" routerLink="/contact">
               {{ 'models.' + m.id + '.cta' | t }} <nz-icon nzType="arrow-right" />
             </a>
           }
@@ -50,7 +50,7 @@
 
           <div class="stage-body">
             <div class="stage-top">
-              <nz-icon [nzType]="s.icon" class="stage-icon" />
+              <nz-icon [nzType]="s.icon" class="icon-tile" />
             </div>
             <h2>{{ s.name | t }}</h2>
             <p class="stage-line-text">{{ s.line | t }}</p>
@@ -74,15 +74,15 @@
 
     <div class="grid grid-2">
       @for (s of diligence.steps; track s.key; let i = $index) {
-        <article class="safeguard" [appReveal]="i * 60">
-          <nz-icon [nzType]="s.icon" class="safeguard-icon" />
+        <article class="icon-card" [appReveal]="i * 60">
+          <nz-icon [nzType]="s.icon" class="icon-tile" />
           <h3>{{ 'zoning.' + s.key + '.title' | t }}</h3>
           <p>{{ 'zoning.' + s.key + '.text' | t }}</p>
         </article>
       }
     </div>
 
-    <p class="zoning-note">{{ diligence.note | t }}</p>
+    <p class="source-note">{{ diligence.note | t }}</p>
   </div>
 </section>
 
@@ -94,7 +94,7 @@
       <p class="lede">{{ 'process.costs.lede' | t }}</p>
     </div>
 
-    <div class="costs">
+    <div class="costs panel">
       @for (c of costs; track c.label; let i = $index) {
         <div class="cost" [appReveal]="i * 50">
           <div class="cost-head">
@@ -120,8 +120,8 @@
 
     <div class="grid grid-3">
       @for (s of services; track s.title; let i = $index) {
-        <article class="service" [appReveal]="(i % 3) * 60">
-          <nz-icon [nzType]="s.icon" class="service-icon" />
+        <article class="icon-card" [appReveal]="(i % 3) * 60">
+          <nz-icon [nzType]="s.icon" class="icon-tile" />
           <h3>{{ s.title | t }}</h3>
           <p>{{ s.text | t }}</p>
         </article>
@@ -173,8 +173,8 @@
 
     <div class="grid grid-2">
       @for (c of craft.items; track c.key; let i = $index) {
-        <article class="craft-card" [appReveal]="i * 60">
-          <nz-icon [nzType]="c.icon" class="craft-icon" />
+        <article class="icon-card" [appReveal]="i * 60">
+          <nz-icon [nzType]="c.icon" class="icon-tile" />
           <h3>{{ 'craft.' + c.key + '.title' | t }}</h3>
           <p>{{ 'craft.' + c.key + '.text' | t }}</p>
         </article>
@@ -193,8 +193,8 @@
 
     <div class="grid grid-4">
       @for (p of principles; track p.title; let i = $index) {
-        <article class="principle" [appReveal]="i * 60">
-          <nz-icon [nzType]="p.icon" class="principle-icon" />
+        <article class="icon-card" [appReveal]="i * 60">
+          <nz-icon [nzType]="p.icon" class="icon-tile" />
           <h3>{{ p.title | t }}</h3>
           <p>{{ p.text | t }}</p>
         </article>
@@ -214,8 +214,8 @@
 
     <div class="grid grid-2">
       @for (s of safeguards; track s.title; let i = $index) {
-        <article class="safeguard" [appReveal]="i * 60">
-          <nz-icon [nzType]="s.icon" class="safeguard-icon" />
+        <article class="icon-card" [appReveal]="i * 60">
+          <nz-icon [nzType]="s.icon" class="icon-tile" />
           <h3>{{ s.title | t }}</h3>
           <p>{{ s.text | t }}</p>
         </article>
@@ -233,10 +233,10 @@
       <p class="lede">{{ after.lead | t }}</p>
     </div>
 
-    <ol class="after-steps">
+    <ol class="after-steps panel panel-rows">
       @for (s of after.steps; track s.key; let i = $index) {
         <li class="after-step" [appReveal]="i * 50">
-          <span class="after-mark"><nz-icon [nzType]="s.icon" /></span>
+          <span class="icon-tile"><nz-icon [nzType]="s.icon" /></span>
           <div>
             <h3>{{ 'after.' + s.key + '.title' | t }}</h3>
             <p>{{ 'after.' + s.key + '.text' | t }}</p>
@@ -268,7 +268,7 @@
       }
     </nz-collapse>
 
-    <p class="faq-footnote">{{ claim.footnote | t }}</p>
+    <p class="source-note">{{ claim.footnote | t }}</p>
   </div>
 </section>
 

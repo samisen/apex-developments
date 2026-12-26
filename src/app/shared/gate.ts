@@ -155,11 +155,9 @@ import { I18nService, Locale, TranslatePipe } from '../core/i18n';
         display: block;
         text-align: start;
         margin-bottom: 6px;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--ink-3);
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink-2);
       }
 
       form { display: grid; gap: 12px; }
@@ -168,9 +166,8 @@ import { I18nService, Locale, TranslatePipe } from '../core/i18n';
         margin: 0;
         text-align: start;
         font-size: 13px;
-        color: #c0392b;
+        color: var(--danger);
       }
-      :root[data-theme='dark'] .error { color: #ff8a7a; }
 
       .note {
         margin: 18px 0 0;
@@ -193,17 +190,18 @@ import { I18nService, Locale, TranslatePipe } from '../core/i18n';
         border: 0;
         background: transparent;
         cursor: pointer;
-        padding: 5px 10px;
-        border-radius: 999px;
+        min-width: 44px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 10px;
         font: inherit;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.04em;
+        font-size: 13.5px;
+        font-weight: 500;
         color: var(--ink-3);
         transition: background-color .18s ease, color .18s ease;
       }
       .lang:hover { color: var(--ink); background: var(--surface-2); }
-      .lang.is-active { color: var(--brand); background: var(--brand-soft); }
+      .lang.is-active { color: var(--brand-strong); background: var(--brand-soft); }
     `,
   ],
 })

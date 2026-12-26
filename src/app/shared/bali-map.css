@@ -12,13 +12,8 @@
 
 /* ---------- the island ---------- */
 
-.map-plot {
-  background: var(--bg-sand);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 8px;
-  overflow: hidden;
-}
+/* no frame of its own: the area panel around it is the frame */
+.map-plot { overflow: hidden; }
 
 /* The whole island, always. It used to pan sideways on a phone so the
    clustered west-coast markers stayed apart — but nobody picks an area off
@@ -71,7 +66,7 @@
   font-family: var(--font-sans);
   font-size: 17px;
   font-weight: 700;
-  fill: #fff;
+  fill: var(--on-brand);
   text-anchor: middle;
   pointer-events: none;
 }
