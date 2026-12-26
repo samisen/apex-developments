@@ -23,9 +23,9 @@
 
 .foot-social { display: flex; gap: 10px; }
 .foot-social a {
-  width: 38px; height: 38px;
+  width: 42px; height: 42px;
   display: inline-grid; place-items: center;
-  border-radius: 999px;
+  border-radius: var(--radius-c);
   border: 1px solid rgba(255, 255, 255, .18);
   color: rgba(255, 255, 255, .8);
   font-size: 16px;
@@ -34,10 +34,8 @@
 .foot-social a:hover { background: rgba(255, 255, 255, .1); color: #fff; }
 
 .foot-col h3 {
-  font-size: 11px;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, .48);
+  font-size: 14px;
+  color: rgba(255, 255, 255, .6);
   margin: 0 0 16px;
   font-weight: 600;
 }
@@ -56,11 +54,11 @@
   display: grid;
   gap: 10px;
   font-size: 12.5px;
-  color: rgba(255, 255, 255, .5);
+  color: rgba(255, 255, 255, .6);
 }
 .foot-bottom p { margin: 0; }
 .foot-legal { max-width: 96ch; line-height: 1.6; }
-.foot-note { opacity: .75; }
+.foot-note { opacity: .85; }
 
 
 /* A two-state segment, sized to itself. It sits on the copyright row rather
@@ -70,7 +68,7 @@
   padding: 3px;
   gap: 2px;
   border: 1px solid rgba(255, 255, 255, .18);
-  border-radius: 999px;
+  border-radius: var(--radius-c);
   justify-self: start;
 }
 
@@ -81,9 +79,9 @@
   background: none;
   display: inline-grid;
   place-items: center;
-  width: 30px;
-  height: 26px;
-  border-radius: 999px;
+  width: 38px;
+  height: 32px;
+  border-radius: 9px;
   color: rgba(255, 255, 255, .55);
   transition: background-color .18s ease, color .18s ease;
 }

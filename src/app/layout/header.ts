@@ -62,6 +62,8 @@ export class HeaderComponent {
 
   private itemWidths: number[] = [];
   private measuring = true;
+  /** Bumped when a web font arrives: the links are wider in it than in the stand-in. */
+  private readonly fontLoads = signal(0);
 
   toggleMore(): void { this.moreOpen.update((v) => !v); }
   closeMore(): void { this.moreOpen.set(false); }
@@ -146,6 +148,9 @@ export class HeaderComponent {
   );
 
   constructor() {
+    const fonts = this.doc.fonts as FontFaceSet | undefined;
+    fonts?.addEventListener?.('loadingdone', () => this.fontLoads.update((n) => n + 1));
+
     /**
      * Measure once per language, then fit on every resize.
      *
@@ -155,6 +160,7 @@ export class HeaderComponent {
      */
     effect((onCleanup) => {
       this.i18n.version();
+      this.fontLoads();
       const nav = this.navEl()?.nativeElement;
       const items = this.navItems();
       const view = this.doc.defaultView;

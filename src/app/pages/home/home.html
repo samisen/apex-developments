@@ -43,7 +43,7 @@
       <span class="hero-place">{{ slides[slide()].place | t }}</span>
     </div>
 
-    <a class="hero-explore" href="#chapters">
+    <a class="hero-explore button button-glass" href="#chapters">
       {{ 'home.hero.explore' | t }}
       <nz-icon nzType="arrow-right" class="hero-explore-ico" />
     </a>
@@ -62,7 +62,7 @@
 
           <div class="chapter-side" [appReveal]="180">
             <p class="chapter-lede">{{ 'home.chapter.' + c.id + '.lede' | t }}</p>
-            <ul class="chapter-links">
+            <ul class="chapter-links panel panel-rows">
               @for (l of c.links; track l.to) {
                 <li>
                   <a [routerLink]="l.to">
@@ -123,7 +123,7 @@
     <h2 class="final-title">{{ 'home.final.title' | t }}</h2>
     <div class="final-side">
       <p class="final-lede">{{ 'home.final.lede' | t }}</p>
-      <a class="final-cta" routerLink="/contact">
+      <a class="final-cta button button-light" routerLink="/contact">
         {{ 'home.final.cta' | t }}
         <nz-icon nzType="arrow-right" />
       </a>

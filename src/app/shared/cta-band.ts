@@ -23,9 +23,8 @@ import { RevealDirective } from './reveal.directive';
           <a nz-button nzSize="large" nzGhost routerLink="/projects">{{ 'cta.browseProjects' | t }}</a>
         </div>
         <p class="reassure">
-          <nz-icon nzType="check" /> {{ 'cta.reassure1' | t }}
-          <span class="sep"></span>
-          <nz-icon nzType="check" /> {{ 'cta.reassure2' | t }}
+          <span><nz-icon nzType="check" /> {{ 'cta.reassure1' | t }}</span>
+          <span><nz-icon nzType="check" /> {{ 'cta.reassure2' | t }}</span>
         </p>
       </div>
     </section>
@@ -74,13 +73,13 @@ import { RevealDirective } from './reveal.directive';
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
+        gap: 6px 22px;
         margin: 22px 0 0;
         font-size: 13px;
-        color: rgba(255, 255, 255, .55);
+        color: rgba(255, 255, 255, .66);
       }
-      .reassure nz-icon { color: var(--brand-strong); }
-      .sep { width: 1px; height: 13px; background: rgba(255, 255, 255, .2); margin-inline: 6px; }
+      /* the lifted green: this band is charcoal in both themes */
+      .reassure nz-icon { margin-inline-end: 5px; color: #46c3ad; }
     `,
   ],
 })

@@ -119,25 +119,25 @@
         }
       </nav>
 
-      <div class="drawer-foot">
-        <div class="lang-row">
-          <span class="lang-row-label">{{ 'header.language' | t }}</span>
-          <div class="lang" role="group" [attr.aria-label]="'header.language' | t">
-            @for (l of locales; track l.id) {
-              <button
-                type="button"
-                class="lang-btn"
-                [class.is-on]="i18n.locale() === l.id"
-                [attr.aria-pressed]="i18n.locale() === l.id"
-                [attr.lang]="l.id"
-                (click)="setLocale(l.id)"
-              >
-                {{ l.name }}
-              </button>
-            }
-          </div>
+      <div class="lang-row">
+        <span class="lang-row-label">{{ 'header.language' | t }}</span>
+        <div class="lang" role="group" [attr.aria-label]="'header.language' | t">
+          @for (l of locales; track l.id) {
+            <button
+              type="button"
+              class="lang-btn"
+              [class.is-on]="i18n.locale() === l.id"
+              [attr.aria-pressed]="i18n.locale() === l.id"
+              [attr.lang]="l.id"
+              (click)="setLocale(l.id)"
+            >
+              {{ l.name }}
+            </button>
+          }
         </div>
+      </div>
 
+      <div class="drawer-foot">
         <a class="wa-row" [href]="whatsapp.url()" target="_blank" rel="noopener noreferrer">
           <nz-icon nzType="whats-app" />
           WhatsApp

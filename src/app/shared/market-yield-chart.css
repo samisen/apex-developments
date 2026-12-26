@@ -6,6 +6,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 @media (min-width: 768px) { .chart-figure { padding: 30px 30px 26px; } }
 
@@ -67,7 +68,7 @@
 .bar {
   width: 100%;
   background: var(--chart-bar);
-  border-radius: 4px 4px 0 0;
+  border-radius: 8px 8px 0 0;
   transition: background-color .2s ease, height .6s cubic-bezier(.22,.61,.36,1);
 }
 .bar-cell.is-hovered .bar { background: var(--chart-bar-strong); }
@@ -110,12 +111,6 @@
   align-content: start;
 }
 
-.range-eyebrow {
-  font-size: 10.5px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
 .range-value {
   font-family: var(--font-sans);
   font-size: 2.1rem;
@@ -145,14 +140,18 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--brand);
-  font-size: 13px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
+  transition: background-color .2s ease;
 }
+.table-toggle:hover { background: var(--surface-2); }
 .chart-source {
   display: inline-flex;
   align-items: center;
@@ -175,11 +174,9 @@
   border-bottom: 1px solid var(--line);
 }
 .chart-table thead th {
-  font-size: 10.5px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--ink-3);
-  font-weight: 600;
+  font-weight: 500;
 }
 .chart-table tbody th { font-weight: 500; color: var(--ink); }
 .chart-table td { color: var(--ink-2); }
@@ -191,4 +188,9 @@
   line-height: 1.55;
   color: var(--ink-3);
   max-width: 92ch;
+}
+
+/* six markets across a phone: smaller names, so none is cut inside a word */
+@media (max-width: 559px) {
+  .bar-label { margin-inline: -4px; font-size: 10px; letter-spacing: -.01em; }
 }

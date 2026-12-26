@@ -10,7 +10,7 @@
           <a routerLink="/insights">{{ 'nav.insights' | t }}</a>
         </nav>
 
-        <p class="meta">
+        <p class="meta-line">
           <span class="cat">{{ categoryKey(a.category) | t }}</span>
           <span class="dot">·</span>
           {{ a.date | t }}
@@ -43,7 +43,7 @@
     <div class="container">
       <div class="rel-head" appReveal>
         <h2 class="title-md">{{ 'common.keepReading' | t }}</h2>
-        <a class="rel-link" routerLink="/insights">
+        <a class="text-link" routerLink="/insights">
           {{ 'common.allInsights' | t }}
           <nz-icon nzType="arrow-right" />
         </a>
@@ -51,12 +51,12 @@
 
       <div class="grid grid-3">
         @for (r of related(); track r.slug; let i = $index) {
-          <a class="card" [routerLink]="['/insights', r.slug]" [appReveal]="i * 70">
-            <div class="card-media">
+          <a class="photo-card" [routerLink]="['/insights', r.slug]" [appReveal]="i * 70">
+            <div class="photo">
               <img [src]="r.image" [alt]="r.title | t" loading="lazy" />
             </div>
             <div class="card-body">
-              <p class="meta">
+              <p class="meta-line">
                 <span class="cat">{{ categoryKey(r.category) | t }}</span>
                 <span class="dot">·</span>
                 {{ 'unit.minutes' | t: { n: r.readMinutes } }}
