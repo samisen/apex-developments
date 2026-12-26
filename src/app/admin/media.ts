@@ -36,10 +36,8 @@ import { MediaPickerComponent } from './media-picker';
         </div>
         <div class="tools">
           <input nz-input class="q" [placeholder]="'common.search' | at" [ngModel]="q()" (ngModelChange)="q.set($event)" />
-          <label nz-button nzType="primary" class="upload">
-            <input type="file" accept="image/*" hidden (change)="upload($event)" />
-            <nz-icon nzType="upload" />{{ 'media.upload' | at }}
-          </label>
+          <input #file type="file" accept="image/*" hidden (change)="upload($event)" />
+          <button nz-button nzType="primary" (click)="file.click()"><nz-icon nzType="upload" />{{ 'media.upload' | at }}</button>
         </div>
       </header>
 
@@ -98,7 +96,7 @@ import { MediaPickerComponent } from './media-picker';
                 <div class="thumb"><img [src]="u.src" [alt]="u.name" loading="lazy" /></div>
                 <figcaption>
                   <div class="name" [title]="u.name">{{ u.name }}</div>
-                  <div class="adm-muted small">{{ u.width }}×{{ u.height }} · {{ (u.size / 1024).toFixed(0) }} KB</div>
+                  <div class="adm-muted small">@if (u.width) { {{ u.width }}×{{ u.height }} · }{{ (u.size / 1024).toFixed(0) }} KB</div>
                   <div class="actions">
                     @if (!u.used) {
                       <span class="adm-muted small">{{ 'media.unused' | at }}</span>
@@ -108,6 +106,7 @@ import { MediaPickerComponent } from './media-picker';
                       nzSize="small"
                       nzDanger
                       nz-popconfirm
+                      [disabled]="u.used"
                       [nzPopconfirmTitle]="'common.sure' | at" [nzOkText]="'common.yes' | at" [nzCancelText]="'common.no' | at"
                       (nzOnConfirm)="deleteUpload(u.id)"
                     >
@@ -127,7 +126,6 @@ import { MediaPickerComponent } from './media-picker';
   styles: [
     `
       .q { width: 220px; }
-      .upload { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
       .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
       .tile { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
       .tile.replaced { border-color: var(--brand); }

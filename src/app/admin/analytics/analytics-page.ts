@@ -5,7 +5,6 @@ import { NzTabsModule } from 'ng-zorro-antd/tabs';
 import { NzSegmentedModule } from 'ng-zorro-antd/segmented';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
-import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
@@ -33,7 +32,7 @@ interface KpiCard {
 @Component({
   selector: 'app-admin-analytics',
   imports: [
-    DecimalPipe, LowerCasePipe, FormsModule, NzTabsModule, NzSegmentedModule, NzButtonModule, NzIconModule, NzAlertModule,
+    DecimalPipe, LowerCasePipe, FormsModule, NzTabsModule, NzSegmentedModule, NzButtonModule, NzIconModule,
     NzTableModule, NzSelectModule, NzSpinModule, NzEmptyModule, AdminTranslatePipe,
     LineChartComponent, BarListComponent, HourGridComponent, HeatmapComponent, SessionsComponent,
   ],

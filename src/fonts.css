@@ -18,7 +18,7 @@ html.wait app-root { visibility: hidden; }
 .cms-on [data-cms] { outline: 1px dashed rgba(76, 132, 255, .6); outline-offset: 4px; cursor: pointer; scroll-margin: 110px 0 40px; }
 .cms-on [data-cms]:hover, .cms-on [data-cms].cms-selected { outline-color: transparent; }
 .cms-on { padding-top: 56px; }
-.cms-on app-header > * { top: 56px; }
+html .cms-on app-header > .site-header { top: 56px; }
 .cms-on app-whatsapp-fab { display: none; }
 @media (min-width: 1100px) { .cms-panel-on main, .cms-panel-on app-footer { margin-right: 380px; } }
 @media (max-width: 1099px) { .cms-panel-on { padding-bottom: 58dvh; } .cms-panel-on [data-cms] { scroll-margin-bottom: calc(58dvh + 20px); } }

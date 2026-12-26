@@ -60,36 +60,32 @@ export class HeaderComponent {
   readonly navOverflow = computed(() => this.navBar.slice(this.navVisible()));
   readonly moreOpen = signal(false);
 
-  private itemWidths: number[] = [];
-  private measuring = true;
-  /** Bumped when a web font arrives: the links are wider in it than in the stand-in. */
-  private readonly fontLoads = signal(0);
-
   toggleMore(): void { this.moreOpen.update((v) => !v); }
   closeMore(): void { this.moreOpen.set(false); }
 
+  /** Shows as many links as the bar has room for; the rest go under More. */
   private fit(): void {
-    if (this.measuring) return;
     const nav = this.navEl()?.nativeElement;
     const view = this.doc.defaultView;
-    if (!nav || !view || !this.itemWidths.length) return;
+    // on a phone the row is hidden; keep the last fit for when it comes back
+    if (!nav?.clientWidth || !view) return;
 
+    // folded links are out of sight but still laid out, so they have a width too
+    const widths = this.navItems().map((i) => i.nativeElement.offsetWidth);
     const row = this.navRow()?.nativeElement ?? nav;
     const gap = parseFloat(view.getComputedStyle(row).columnGap) || 0;
     const room = nav.clientWidth;
     const moreWidth = this.moreBtn()?.nativeElement.offsetWidth || 78;
     const widthOf = (n: number) =>
-      this.itemWidths.slice(0, n).reduce((sum, w) => sum + w, 0) + Math.max(0, n - 1) * gap;
+      widths.slice(0, n).reduce((sum, w) => sum + w, 0) + Math.max(0, n - 1) * gap;
 
-    let n = this.itemWidths.length;
-    if (widthOf(n) <= room) {
-      this.navVisible.set(n);
-      return;
+    let n = widths.length;
+    if (widthOf(n) > room) {
+      // everything that stays has to leave room for the More button as well
+      while (n > 0 && widthOf(n) + gap + moreWidth > room) n--;
     }
-    // everything that stays has to leave room for the More button as well
-    while (n > 0 && widthOf(n) + gap + moreWidth > room) n--;
     this.navVisible.set(n);
-    if (n >= this.itemWidths.length) this.closeMore();
+    if (n === widths.length) this.closeMore();
   }
 
   private readonly router = inject(Router);
@@ -148,40 +144,18 @@ export class HeaderComponent {
   );
 
   constructor() {
-    const fonts = this.doc.fonts as FontFaceSet | undefined;
-    fonts?.addEventListener?.('loadingdone', () => this.fontLoads.update((n) => n + 1));
-
-    /**
-     * Measure once per language, then fit on every resize.
-     *
-     * A hidden link reports no width, so the row is shown whole for a frame
-     * before it is measured — one frame, before paint, so nothing flickers.
-     * After that the widths are known and resizing only re-runs the sum.
-     */
+    /** Fit again whenever the bar or the links change width: a resize, another language, the web font. */
     effect((onCleanup) => {
       this.i18n.version();
-      this.fontLoads();
       const nav = this.navEl()?.nativeElement;
-      const items = this.navItems();
       const view = this.doc.defaultView;
-      if (!nav || !view || !items.length || typeof ResizeObserver === 'undefined') return;
-
-      this.measuring = true;
-      this.navVisible.set(this.navBar.length);
-
-      const frame = view.requestAnimationFrame(() => {
-        this.itemWidths = items.map((i) => i.nativeElement.offsetWidth);
-        this.measuring = false;
-        this.fit();
-      });
+      if (!nav || !view || typeof ResizeObserver === 'undefined') return;
 
       const ro = new ResizeObserver(() => this.fit());
       ro.observe(nav);
+      for (const item of this.navItems()) ro.observe(item.nativeElement);
 
-      onCleanup(() => {
-        view.cancelAnimationFrame(frame);
-        ro.disconnect();
-      });
+      onCleanup(() => ro.disconnect());
     });
 
     // the overflow menu closes on Escape and on anything outside it

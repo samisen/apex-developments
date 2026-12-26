@@ -164,7 +164,7 @@ export class CmsPanelComponent {
   }
 
   hasTags(key: string): boolean {
-    return /<\w+/.test(this.edit.phrase(key, 'en'));
+    return /<\w+/.test(this.edit.original(key, 'en') || this.edit.phrase(key, 'en'));
   }
 
   hasValues(key: string): boolean {

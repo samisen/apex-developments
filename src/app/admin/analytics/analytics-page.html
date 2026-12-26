@@ -15,7 +15,7 @@
   </header>
 
   @if (report()?.hasDemo) {
-    <nz-alert class="adm-alert" nzType="info" nzShowIcon [nzMessage]="'an.demoNote' | at" />
+    <p class="adm-notice"><nz-icon nzType="experiment" /> <span>{{ 'an.demoNote' | at }}</span></p>
   }
 
   <nz-spin [nzSpinning]="loading()">

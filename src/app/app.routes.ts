@@ -75,6 +75,12 @@ export const routes: Routes = [
   { path: 'how-it-works', redirectTo: 'how-we-build', pathMatch: 'full' },
 
   {
+    // written as 404.html, which Cloudflare sends for unknown addresses
+    path: '404',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFoundPage),
+    title: 'title.notFound',
+  },
+  {
     path: '**',
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFoundPage),
     title: 'title.notFound',

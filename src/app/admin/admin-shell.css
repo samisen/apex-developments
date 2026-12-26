@@ -118,7 +118,7 @@ html.in-admin body { background: var(--bg); }
   display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap;
   padding: 12px 0; margin-top: 16px; background: var(--bg); border-top: 1px solid var(--line);
 }
-.adm-savebar span[aria-live] { flex: 1 1 200px; font-size: 13px; color: var(--ink-3); }
+.adm-savebar span[aria-live] { flex: 1 1 110px; font-size: 13px; color: var(--ink-3); }
 .adm-savebar.is-dirty span[aria-live] { color: var(--ink); font-weight: 500; }
 .adm-alert { margin-bottom: 16px; }
 

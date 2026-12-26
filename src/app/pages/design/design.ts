@@ -3,12 +3,15 @@ import {
   Component,
   DOCUMENT,
   ElementRef,
+  PLATFORM_ID,
   computed,
   effect,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { SITE_URL } from '../../core/site/hosts';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -112,6 +115,7 @@ export class DesignPage {
   private readonly fb = inject(FormBuilder);
   private readonly message = inject(NzMessageService);
   private readonly doc = inject(DOCUMENT);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   private readonly whatsapp = inject(WhatsappService);
@@ -646,10 +650,10 @@ export class DesignPage {
    * thing; this is the thing itself.
    */
   readonly planLink = computed(() => {
-    const view = this.doc.defaultView;
-    if (!view) return '';
+    // the build writes this page too, and has no address of its own
+    const root = this.isBrowser ? this.doc.baseURI : SITE_URL;
     const code = encodePlan(this.config(), this.nights(), this.rateOverride());
-    return `${new URL('design-your-villa', this.doc.baseURI).href}#plan=${code}`;
+    return `${new URL('design-your-villa', root).href}#plan=${code}`;
   });
 
   /** Opens a link made by the method above, if this page was reached by one. */

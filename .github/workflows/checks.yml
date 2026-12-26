@@ -1,0 +1,30 @@
+# Runs on every push, and every Monday because new security problems are found
+# in packages that have not changed. A failure is emailed by GitHub.
+name: Checks
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Known security problems in packages
+        run: npm audit
+      - name: Server code
+        run: npx tsc -p functions/tsconfig.json
+      - name: Build and check every page
+        run: npm run build
+        env:
+          # this build is thrown away; the real code is set in Cloudflare
+          SITE_PASSWORD: checks-only

@@ -1,36 +1,38 @@
-# Turta Escape — Bali villa website
+# Apex Developments — Bali villas
 
-A marketing site for a tailor-made Bali villa developer, built to the
-**Turta Escape Website Developer Brief**. The brief's core position:
+The website of a developer of tailor-made villas in Bali, in English, French and
+Turkish, with a villa editor, a map of the island, yield calculators and the
+team's own admin panel.
 
 > We are not simply building villas. We are creating a way to own, experience
 > and benefit from Bali.
 
-Angular 21 (standalone, zoneless, signals) · Ant Design via **ng-zorro-antd 21** ·
-dark mode · mobile-first. Content is mock data; there is no backend yet.
+Angular 22 (standalone, zoneless, signals) · Ant Design via ng-zorro-antd 22 ·
+light and dark theme · mobile first · ready for Cloudflare Pages.
 
-## Requirements
-
-Angular 21 needs Node `^20.19 || ^22.12 || >=24`. The repo pins **Node 24** in `.nvmrc`.
+## Running it
 
 ```bash
-nvm use
+nvm use            # Node 26, see .nvmrc
+npm ci
+npm start          # http://localhost:4200, panel at /admin
 ```
 
-> Node 20.18 (an older default on this machine) fails the install with an npm
-> `edgesOut` error. Run `nvm use` first.
-
-## Run
+Before launch the site opens behind an access code, and the panel has a password
+of its own. For this computer, set them with:
 
 ```bash
-npm install
-npm start
+npm run password            # the site's access code
+npm run password -- admin   # the local admin panel
 ```
 
-Then open http://localhost:4200. Production build: `npm run build` (output in `dist/`).
+They ask without showing what is typed and write to `.env`, which git ignores.
+**Choose new ones before publishing**: the ones used when `.env` is missing are in
+`scripts/gate-key.mjs`, for anyone with the code to read. A Cloudflare build
+refuses to run on them.
 
-The site opens behind an access code. The default is **`asd987`**; set your own in
-`.env` (see `.env.example`) and in the `SITE_PASSWORD` repository secret for CI.
+`npm run build` writes the finished site to `dist/`, and `npm run check:server`
+type-checks the server code.
 
 > **`Could not resolve "./gate-key"`** means `src/app/core/gate-key.ts` has not been
 > generated. It is derived from the access code at build time and deliberately not
@@ -109,8 +111,6 @@ WhatsApp hand-off that carries the same summary in the message body.
 
 ## The map
 
-## The map
-
 `core/bali-geo.ts` holds Bali's coastline, projected once from the Indonesian
 province boundary (BAKOSURTANAL 1:250,000 via the indonesia-geojson dataset)
 with a latitude-corrected equirectangular projection, then simplified. Area
@@ -142,53 +142,93 @@ The brief is strict about this, so it is centralised rather than typed by hand:
   6,948,754 direct foreign arrivals to Bali in 2025 (+9.72%) and ~1.4bn
   international arrivals worldwide in 2024, both with sources in `brand.ts`.
 
-## Admin panel and analytics
+## Admin panel
 
-`/admin` is the site's content and analytics panel. It signs in with its own
-code, **`apex-admin`** by default — set `ADMIN_PASSWORD` in `.env`, and as a
-repository secret for CI. Until Supabase Auth replaces it, this is checked in
-the browser like the site's own access code; being signed in to the panel also
-opens the site's door.
+At `/admin`, in Turkish or English:
 
-**Content.** Every phrase on the site (TR / EN / FR side by side), every list
-(projects, areas, insights, homepage slides, owner profiles, process steps,
-testimonials, FAQ, market yields), every image and video, and the brand's
-contact details. The lists are described once in `core/cms/collections.ts` and
-the forms are built from that, so a new field is one line there. Images can be
-replaced in one place (an item's cover) or everywhere at once (Media).
+- **Statistics** (`/admin/statistics`): visitors, sources, countries, engaged
+  time, time per section, scroll depth, three funnels, a click heatmap over the
+  live page and each visit step by step. No IP, name or email is kept; the
+  visitor id is a random string. *Load sample data* previews it with demo rows.
+- **Content** (`/admin/content`): every phrase in three languages, every list
+  (projects, areas, articles, home page slides, FAQ…) and the contact details.
+  The lists are described once in `core/cms/collections.ts`, and the forms are
+  built from that, so a new field is one line there.
+- **Media** (`/admin/media`): every photo, replaced everywhere at once, and uploads.
+- **Google and sharing** (`/admin/seo`): title, description and photo per page.
+- **Enquiries** (`/admin/enquiries`): messages from the contact form and the villa
+  editor, with the visitor's drawing one click away.
+- **Settings** (`/admin/settings`): backup, and starting over.
 
-**How changes reach the site.** `CmsService` loads a change document at start-up
-and lays it over the shipped content: edited lists replace the arrays in
-`data.ts` / `content.ts` in place, edited phrases are merged into the
-dictionaries, replaced media resolve wherever the old path was used. Only
-differences are stored, so an untouched phrase keeps following `en.json`.
+**Editing on the page.** "Edit on the site" (or "Edit this page" on the site, once
+signed in) outlines every text and photo. Click one, change it in three
+languages, then save, discard, undo or reset to default. No template needs a
+note for this: while editing, `I18nService` ends each phrase with an invisible
+mark (`core/cms/marks.ts`) that `EditModeService` reads back from the page.
 
-**Analytics.** `TrackerService` records page views, engaged time (visible and
-active), scroll depth, time per `<section>`, every click with its position, and
-actions (WhatsApp, e-mail, phone, contact form, villa editor). No IP, name or
-e-mail; the visitor id is a random string. The dashboard has KPIs against the
-previous period, traffic, sources and UTM campaigns, devices, countries, visit
-hours, per-page tables, section dwell time and scroll depth, three funnels, a
-click heatmap over the live page, and each session's step-by-step journey.
-*Load sample data* fills 45 days of clearly marked demo rows to preview it.
+**How changes reach the site.** Only differences are stored, in one document
+(`CmsDocument`). `CmsService` lays it over the shipped content at start-up, so an
+untouched phrase keeps following `en.json`.
 
-**Where it is stored — for now, only in this browser.** Both the content changes
-and the analytics live in IndexedDB (`LocalContentStore`, `LocalAnalyticsStore`).
-Other people and other devices see the original site, and the dashboard counts
-only this browser's visits. *Export* / *Import* move the changes between
-browsers as one JSON file (uploads included).
+| | Live site (Cloudflare) | This computer (`localhost`) |
+| --- | --- | --- |
+| Content | D1 table `content`; the last 100 saves in `content_history` | This browser |
+| Statistics | D1 table `events` | This browser's own visits |
+| Photos | R2 bucket, served from `/photos/…` | This browser |
+| Enquiries | D1 table `enquiries`, and emailed by the `apex-mailer` Worker | This browser, no email |
+| Sign-in | `ADMIN_PASSWORD`, checked by the server; 12-hour cookie, 5 wrong tries per 15 minutes | `ADMIN_PASSWORD` in `.env` |
 
-**Supabase.** `supabase/schema.sql` has the tables, bucket, row-level security and
-views. Implementing `ContentStore` and `AnalyticsStore` against them and
-swapping the two providers in `app.config.ts` is the whole switch; an export
-taken today imports straight in.
+If two people save at once, the second is told to reload instead of overwriting
+the first. An admin path has to be under `/admin`; `core/site/hosts.ts`,
+`src/index.html` and `public/_redirects` rely on that.
+
+## Cloudflare
+
+Nothing is connected yet. The API is in `functions/` with shared code in
+`server/`, the database in `migrations/`, the mailer in `workers/mailer/`. Once:
+
+1. **Domain.** The code expects `apexdevelopments.id`, and `admin.apexdevelopments.id`
+   for the panel. For another domain change `core/site/hosts.ts`,
+   `src/index.html`, `public/_headers` and `workers/mailer/`; the build stops if
+   the first three do not agree.
+2. **Pages project** from the GitHub repository: build command `npm run build`,
+   output `dist/apex-developments/browser`, production branch `main`.
+3. **D1 database** `apex`: run the files in `migrations/` in its console, in
+   order. Bind it to the project as `DB`.
+4. **R2 bucket** for photos, bound as `PHOTOS`.
+5. **Secrets** (Settings → Variables and secrets): `SITE_PASSWORD`, the access
+   code, needed by the build; `ADMIN_PASSWORD`, for the panel.
+6. **Both domains** added to the Pages project as custom domains.
+7. **Email**: put the team's address in `workers/mailer/wrangler.jsonc`, verify it
+   under Email Routing → Destination addresses, deploy the Worker (see its
+   `index.ts`) and bind it to the project as the service binding `MAILER`.
+   Without it enquiries are still saved in the panel.
+8. **After the first publish**, the variable `APEX_CONTENT` = `live`, so builds
+   carry the team's saved changes, and a deploy hook for `main` saved as the
+   secret `DEPLOY_HOOK`, so a save refreshes what search engines read.
+
+Later database changes run on the live database **before** the code that needs
+them is published.
+
+## Search engines
+
+The build writes every public page as finished HTML, in English
+(`app.routes.server.ts`); French and Turkish are put in by the browser at the same
+addresses. `core/site/pages.ts` has the automatic texts, and a new page needs an
+entry there. `scripts/finish-build.mjs` then writes `404.html`, `sitemap.xml`,
+`robots.txt` and the security policy, and stops the build if a page has no title,
+description, address or heading. Code that needs a browser (window, scrolling,
+storage) must be guarded with `isPlatformBrowser`.
+
+**Launching.** Until `APEX_LAUNCHED` in `angular.json` is `"true"`, visitors need the
+access code and search engines are asked not to list anything. To try the open
+site: `npx ng build --define APEX_LAUNCHED=true && node scripts/finish-build.mjs`.
 
 ## Rebranding
 
 `core/brand.ts` is the single source of truth for the name, wordmark, contact
-details, address, hours and every CTA label. The brief treats "Turta Escape" as a
-placeholder, so changing that one file renames the site everywhere, including the
-`<title>`, the footer and the About page's note about the name.
+details, address, hours and every CTA label. The team can change the name and
+contact details in the panel, under Content → Brand & contact.
 
 ## Theming
 
@@ -216,17 +256,15 @@ src/app/
 public/media provided villa photography and video, plus generated poster frames
 ```
 
-### Notes for the next step
+### Still to do before launch
 
-- **CMS readiness.** The Projects and Insights collections already carry the
-  fields the brief lists. Swapping in Supabase means replacing the arrays in
-  `core/data.ts` and `core/content.ts` with queries inside `CatalogService`;
-  every component reads through that service and its computed signals.
-- **Lead form.** `submit()` in `pages/contact/contact.ts` marks where the insert
-  and the CTA/analytics event belong.
-- **Still to do from the brief:** GA4 / Meta Pixel and consent management, CTA
-  event tracking, sitemap and robots, Open Graph images per page, and
-  WebP/AVIF conversion of the imagery.
+- New access code and admin password (see Running it).
+- The office phone number is a placeholder, and the footer says "Demonstration
+  site" (`footer.legal` in `public/i18n/`).
+- The images in `public/img/` are from Wikimedia Commons; replace them or credit
+  their photographers.
+- A privacy page, and a consent notice if advertising pixels are ever added.
+- `supabase/schema.sql` is from the earlier plan and nothing uses it.
 
 ## Media
 

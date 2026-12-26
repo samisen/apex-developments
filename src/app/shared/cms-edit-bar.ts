@@ -50,7 +50,7 @@ const BAR = 56;
             @case ('error') { <span class="error">{{ (edit.error() === 'conflict' ? 'edit.conflict' : 'edit.failed') | at }}</span> }
             @default {
               @if (edit.changes(); as n) {
-                <i></i> {{ n }} {{ 'edit.unsaved' | at }}
+                <i></i> {{ 'edit.unsaved' | at }}: {{ n }}
               } @else if (edit.status() === 'saved') {
                 <nz-icon nzType="check" /> {{ (shared ? 'edit.savedLive' : 'edit.savedHere') | at }}
               }
@@ -66,7 +66,7 @@ const BAR = 56;
 
       <dialog #leave class="cms-ui leave" aria-labelledby="cms-leave-title">
         <h2 id="cms-leave-title">{{ 'edit.leaveTitle' | at }}</h2>
-        <p>{{ edit.changes() }} {{ 'edit.leaveBody' | at }}</p>
+        <p>{{ 'edit.unsaved' | at }}: {{ edit.changes() }}</p>
         <div>
           <button class="b b-text" type="button" (click)="leave.close(); edit.stop()">{{ 'edit.leaveDiscard' | at }}</button>
           <button class="b" type="button" (click)="leave.close()">{{ 'edit.leaveStay' | at }}</button>
