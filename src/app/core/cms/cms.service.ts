@@ -12,6 +12,7 @@ import {
   CmsDocument,
   CmsExport,
   MediaUpload,
+  SeoOverrides,
   UPLOAD_PREFIX,
   emptyDocument,
 } from './cms.types';
@@ -19,6 +20,14 @@ import {
 type Row = Record<string, unknown>;
 
 const clone = <T>(v: T): T => structuredClone(v);
+
+/**
+ * The lists and contact details exactly as the code ships them, captured
+ * before anything applies. Kept for the whole program, not per app: the build
+ * starts the site once for every page it writes, on the same arrays.
+ */
+const originals = new Map<string, Row[]>();
+let originalBrand: BrandOverrides | null = null;
 
 /**
  * Lays the admin panel's changes over the site.
@@ -41,10 +50,6 @@ export class CmsService {
   private readonly uploadState = signal<MediaUpload[]>([]);
   private readonly objectUrls = new Map<string, string>();
 
-  /** The lists exactly as the code ships them, captured before anything applies. */
-  private readonly originals = new Map<string, Row[]>();
-  private originalBrand: BrandOverrides = {};
-
   readonly doc = this.docState.asReadonly();
   readonly uploads = this.uploadState.asReadonly();
   readonly mode = this.store.mode;
@@ -60,13 +65,13 @@ export class CmsService {
       collections: Object.keys(d.collections).length,
       media: Object.keys(d.media).length,
       brand: Object.keys(d.brand).length,
-      total: phrases + Object.keys(d.collections).length + Object.keys(d.media).length + Object.keys(d.brand).length,
+      total: phrases + Object.keys(d.collections).length + Object.keys(d.media).length + Object.keys(d.brand).length + Object.keys(d.seo).length,
     };
   });
 
   async init(): Promise<void> {
-    for (const c of COLLECTIONS) this.originals.set(c.id, clone(c.target));
-    this.originalBrand = {
+    if (!originals.size) for (const c of COLLECTIONS) originals.set(c.id, clone(c.target));
+    originalBrand ??= {
       name: BRAND.name,
       wordmarkLead: BRAND.wordmarkLead,
       wordmarkTail: BRAND.wordmarkTail,
@@ -76,10 +81,16 @@ export class CmsService {
       address: [...BRAND.address],
     };
 
-    const [doc, uploads] = await Promise.all([this.store.load(), this.store.listUploads()]);
+    // visitors never need the list of uploads where they have an address of their own
+    const [doc, uploads] = await Promise.all([this.store.load(), this.mode === 'local' ? this.store.listUploads() : []]);
     this.setUploads(uploads);
     this.docState.set(doc);
     this.apply();
+  }
+
+  /** For the panel: what is stored now. */
+  async refreshUploads(): Promise<void> {
+    this.setUploads(await this.store.listUploads());
   }
 
   /* ------------------------------------------------------------ reading -- */
@@ -91,11 +102,11 @@ export class CmsService {
 
   /** The authored list: the edit if there is one, otherwise what the code ships. */
   collection(id: string): Row[] {
-    return clone((this.docState().collections[id] as Row[] | undefined) ?? this.originals.get(id) ?? []);
+    return clone((this.docState().collections[id] as Row[] | undefined) ?? originals.get(id) ?? []);
   }
 
   original(id: string): Row[] {
-    return clone(this.originals.get(id) ?? []);
+    return clone(originals.get(id) ?? []);
   }
 
   isCollectionEdited(id: string): boolean {
@@ -103,11 +114,11 @@ export class CmsService {
   }
 
   brand(): Required<BrandOverrides> {
-    return { ...(this.originalBrand as Required<BrandOverrides>), ...this.docState().brand };
+    return { ...(originalBrand as Required<BrandOverrides>), ...this.docState().brand };
   }
 
   defaultBrand(): Required<BrandOverrides> {
-    return clone(this.originalBrand) as Required<BrandOverrides>;
+    return clone(originalBrand) as Required<BrandOverrides>;
   }
 
   /**
@@ -117,7 +128,10 @@ export class CmsService {
   resolve(ref: string | null | undefined): string {
     if (!ref) return '';
     const swapped = this.docState().media[ref] ?? ref;
-    if (swapped.startsWith(UPLOAD_PREFIX)) return this.objectUrls.get(swapped.slice(UPLOAD_PREFIX.length)) ?? '';
+    if (swapped.startsWith(UPLOAD_PREFIX)) {
+      const id = swapped.slice(UPLOAD_PREFIX.length);
+      return this.objectUrls.get(id) ?? this.store.uploadUrl(id) ?? '';
+    }
     return swapped;
   }
 
@@ -192,12 +206,42 @@ export class CmsService {
   async setBrand(brand: BrandOverrides): Promise<void> {
     await this.mutate((d) => {
       const out: BrandOverrides = {};
-      const base = this.originalBrand as Record<string, unknown>;
+      const base = originalBrand as Record<string, unknown>;
       for (const [k, v] of Object.entries(brand)) {
         if (JSON.stringify(v) !== JSON.stringify(base[k])) (out as Record<string, unknown>)[k] = v;
       }
       d.brand = out;
     });
+  }
+
+  async setSeo(seo: SeoOverrides): Promise<void> {
+    await this.mutate((d) => {
+      d.seo = clone(seo);
+    });
+  }
+
+  /* ------------------------------------------------- editing on the page -- */
+
+  /** Shows a document on the site without saving it. */
+  async preview(doc: CmsDocument): Promise<void> {
+    this.docState.set(clone(doc));
+    this.apply();
+    await this.reloadPhrases();
+  }
+
+  /** The same for a change of words only: the lists stay as they are, so nothing on the page starts over. */
+  async previewPhrases(doc: CmsDocument): Promise<void> {
+    this.docState.set(clone(doc));
+    await this.reloadPhrases();
+  }
+
+  /** Saves a whole document, as the on-page editor leaves it, and returns it as stored. */
+  async saveDocument(doc: CmsDocument): Promise<CmsDocument> {
+    const next = clone(doc);
+    next.updatedAt = await this.store.save(next);
+    this.docState.set(next);
+    this.apply();
+    return clone(next);
   }
 
   /** Shrinks a photo to a web size, keeps it, and returns the ref to use. */
@@ -209,9 +253,9 @@ export class CmsService {
       createdAt: new Date().toISOString(),
       ...prepared,
     };
-    await this.store.putUpload(upload);
-    this.setUploads([...this.uploadState(), upload]);
-    return UPLOAD_PREFIX + upload.id;
+    const stored = await this.store.putUpload(upload);
+    this.setUploads([...this.uploadState(), stored]);
+    return UPLOAD_PREFIX + stored.id;
   }
 
   async deleteUpload(id: string): Promise<void> {
@@ -225,7 +269,7 @@ export class CmsService {
 
   /** Throws every change away and returns the site to what the code ships. */
   async resetAll(): Promise<void> {
-    await this.mutate((d) => Object.assign(d, emptyDocument()));
+    await this.mutate((d) => Object.assign(d, emptyDocument(), { updatedAt: d.updatedAt }));
     await this.reloadPhrases();
   }
 
@@ -233,7 +277,10 @@ export class CmsService {
 
   async exportFile(): Promise<Blob> {
     const uploads = await Promise.all(
-      this.uploadState().map(async ({ blob, ...meta }) => ({ ...meta, dataUrl: await toDataUrl(blob) })),
+      this.uploadState().map(async ({ blob, ...meta }) => ({
+        ...meta,
+        dataUrl: await toDataUrl(blob ?? (await (await fetch(this.resolve(UPLOAD_PREFIX + meta.id))).blob())),
+      })),
     );
     const payload: CmsExport = {
       kind: 'apex-cms-export',
@@ -250,19 +297,19 @@ export class CmsService {
     const data = JSON.parse(await file.text()) as Partial<CmsExport>;
     if (data.kind !== 'apex-cms-export' || !data.document) throw new Error('not-an-export');
 
-    const uploads: MediaUpload[] = [];
-    for (const u of data.uploads ?? []) {
-      const { dataUrl, ...meta } = u;
-      const blob = await (await fetch(dataUrl)).blob();
-      const upload = { ...meta, blob };
-      await this.store.putUpload(upload);
-      uploads.push(upload);
-    }
+    // a photo can get a new name when it is stored again; the document follows
+    let document = JSON.stringify(data.document);
     const known = new Map(this.uploadState().map((u) => [u.id, u]));
-    for (const u of uploads) known.set(u.id, u);
+    for (const { dataUrl, ...meta } of data.uploads ?? []) {
+      if (known.has(meta.id)) continue;
+      const stored = await this.store.putUpload({ ...meta, blob: fromDataUrl(dataUrl) });
+      document = document.replaceAll(`"${UPLOAD_PREFIX}${meta.id}"`, `"${UPLOAD_PREFIX}${stored.id}"`);
+      known.set(stored.id, stored);
+    }
     this.setUploads([...known.values()]);
 
-    await this.mutate((d) => Object.assign(d, emptyDocument(), data.document));
+    const saved = this.docState().updatedAt;
+    await this.mutate((d) => Object.assign(d, emptyDocument(), JSON.parse(document), { updatedAt: saved }));
     await this.reloadPhrases();
   }
 
@@ -271,8 +318,7 @@ export class CmsService {
   private async mutate(fn: (d: CmsDocument) => void): Promise<void> {
     const next = clone(this.docState());
     fn(next);
-    next.updatedAt = new Date().toISOString();
-    await this.store.save(next);
+    next.updatedAt = await this.store.save(next);
     this.docState.set(next);
     this.apply();
   }
@@ -296,7 +342,7 @@ export class CmsService {
     for (const a of COLLECTION_MAP.get('areas')!.target) AREA_MAP.set(a['id'] as never, a as never);
 
     // a slide's responsive set only describes the photo it shipped with
-    const shippedSlides = this.originals.get('heroSlides') ?? [];
+    const shippedSlides = originals.get('heroSlides') ?? [];
     const authoredSlides = this.collection('heroSlides');
     COLLECTION_MAP.get('heroSlides')!.target.forEach((slide, i) => {
       const authored = authoredSlides[i]?.['image'] as string | undefined;
@@ -335,7 +381,7 @@ export class CmsService {
 
   private setUploads(uploads: MediaUpload[]): void {
     for (const u of uploads) {
-      if (!this.objectUrls.has(u.id)) this.objectUrls.set(u.id, URL.createObjectURL(u.blob));
+      if (u.blob && !this.objectUrls.has(u.id)) this.objectUrls.set(u.id, URL.createObjectURL(u.blob));
     }
     this.uploadState.set(uploads);
   }
@@ -378,6 +424,12 @@ function walkStrings(value: unknown, fn: (s: string) => void): void {
   else if (value && typeof value === 'object') Object.values(value).forEach((v) => walkStrings(v, fn));
 }
 
+/** Read here rather than with fetch(), which the site's security policy does not allow for data addresses. */
+function fromDataUrl(url: string): Blob {
+  const [head, body] = url.split(',');
+  return new Blob([Uint8Array.from(atob(body), (c) => c.charCodeAt(0))], { type: /^data:([^;]+)/.exec(head)?.[1] ?? 'image/jpeg' });
+}
+
 function toDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
@@ -390,7 +442,7 @@ function toDataUrl(blob: Blob): Promise<string> {
 const MAX_EDGE = 2000;
 
 /** Photos are resized to at most 2000px on the long edge and re-encoded. */
-async function prepareImage(file: File): Promise<Pick<MediaUpload, 'blob' | 'type' | 'size' | 'width' | 'height'>> {
+async function prepareImage(file: File): Promise<Required<Pick<MediaUpload, 'blob' | 'type' | 'size' | 'width' | 'height'>>> {
   if (!file.type.startsWith('image/')) throw new Error('not-an-image');
   // vector and animated images would lose what they are by going through a canvas
   if (file.type === 'image/svg+xml' || file.type === 'image/gif') {

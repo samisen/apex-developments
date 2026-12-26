@@ -1,4 +1,5 @@
 import { DOCUMENT, Injectable, Pipe, PipeTransform, inject, signal } from '@angular/core';
+import { ApiError } from '../core/backend/api';
 import { Label } from '../core/cms/collections';
 
 export type AdminLang = 'tr' | 'en';
@@ -14,35 +15,27 @@ const STORAGE_KEY = 'apex-admin-lang';
 const DICT: Record<string, Label> = {
   // shell
   'app.title': { tr: 'Yönetim Paneli', en: 'Admin' },
-  'nav.overview': { tr: 'Genel bakış', en: 'Overview' },
   'nav.content': { tr: 'İçerik', en: 'Content' },
   'nav.texts': { tr: 'Sitedeki metinler', en: 'Site texts' },
-  'nav.media': { tr: 'Görseller', en: 'Media' },
+  'nav.media': { tr: 'Medya', en: 'Media' },
   'nav.brand': { tr: 'Marka ve iletişim', en: 'Brand & contact' },
-  'nav.analytics': { tr: 'İstatistikler', en: 'Analytics' },
-  'nav.settings': { tr: 'Veri ve ayarlar', en: 'Data & settings' },
+  'nav.analytics': { tr: 'İstatistik', en: 'Statistics' },
+  'nav.settings': { tr: 'Ayarlar', en: 'Settings' },
   'shell.viewSite': { tr: 'Siteyi aç', en: 'Open site' },
   'shell.signOut': { tr: 'Çıkış', en: 'Sign out' },
-  'shell.export': { tr: 'Export', en: 'Export' },
-  'shell.import': { tr: 'Import', en: 'Import' },
+  'shell.export': { tr: 'Yedek indir', en: 'Export' },
+  'shell.import': { tr: 'Yedek yükle', en: 'Import' },
   'shell.exported': { tr: 'Değişiklikler dosyaya indirildi', en: 'Changes downloaded' },
-  'shell.imported': { tr: 'Dosyadaki değişiklikler yüklendi', en: 'Changes imported' },
-  'shell.importFailed': { tr: 'Bu dosya bir panel dışa aktarımı değil', en: 'That file is not a panel export' },
-  'shell.localMode': {
-    tr: 'Yerel mod: değişiklikler yalnızca bu tarayıcıda saklanıyor. Başka cihazlara taşımak için Export / Import kullanın.',
-    en: 'Local mode: changes are saved in this browser only. Use Export / Import to move them.',
-  },
-  'shell.changes': { tr: 'değişiklik', en: 'changes' },
+  'shell.imported': { tr: 'Yedekteki içerik yüklendi', en: 'Changes imported' },
+  'shell.importFailed': { tr: 'Bu dosya bir panel yedeği değil', en: 'That file is not a panel export' },
+  'shell.localMode': { tr: 'Yerel önizleme: değişiklikler, talepler ve istatistikler yalnızca bu tarayıcıda saklanır. Canlı sitede herkes için kaydedilir.', en: 'Local preview: changes, enquiries and statistics are kept in this browser only. On the live site they are saved for everyone.' },
 
   // login
   'login.title': { tr: 'Yönetim paneline giriş', en: 'Sign in to the admin panel' },
   'login.password': { tr: 'Şifre', en: 'Password' },
   'login.submit': { tr: 'Giriş yap', en: 'Sign in' },
   'login.wrong': { tr: 'Şifre yanlış', en: 'Wrong password' },
-  'login.note': {
-    tr: 'Şifre .env içindeki ADMIN_PASSWORD değeridir. Supabase bağlandığında e-posta ile giriş gelecek.',
-    en: 'The password is ADMIN_PASSWORD in .env. E-mail sign-in arrives with Supabase.',
-  },
+  'login.note': { tr: 'Yerel önizleme: şifre, bu bilgisayardaki .env dosyasında yazan ADMIN_PASSWORD değeridir.', en: 'Local preview: the password is ADMIN_PASSWORD in the .env file on this computer.' },
 
   // common
   'common.save': { tr: 'Kaydet', en: 'Save' },
@@ -67,27 +60,13 @@ const DICT: Record<string, Label> = {
   'common.empty': { tr: 'Henüz bir şey yok', en: 'Nothing here yet' },
   'common.close': { tr: 'Kapat', en: 'Close' },
 
-  // overview
-  'overview.title': { tr: 'Genel bakış', en: 'Overview' },
-  'overview.lead': {
-    tr: 'Sitedeki tüm metinleri, projeleri ve görselleri buradan değiştirebilir, ziyaretçilerin sitede ne yaptığını görebilirsiniz.',
-    en: 'Change every text, project and image on the site here, and see what visitors do on it.',
-  },
-  'overview.content': { tr: 'İçerik', en: 'Content' },
-  'overview.last7': { tr: 'Son 7 gün', en: 'Last 7 days' },
-  'overview.editedPhrases': { tr: 'Düzenlenen metin', en: 'Edited phrases' },
-  'overview.editedLists': { tr: 'Düzenlenen liste', en: 'Edited lists' },
-  'overview.replacedMedia': { tr: 'Değişen görsel', en: 'Replaced media' },
+  // content
   'overview.lastSaved': { tr: 'Son kayıt', en: 'Last saved' },
   'overview.never': { tr: 'Henüz değişiklik yok', en: 'No changes yet' },
-  'overview.goAnalytics': { tr: 'İstatistiklere git', en: 'Open analytics' },
 
   // texts
   'texts.title': { tr: 'Sitedeki metinler', en: 'Site texts' },
-  'texts.lead': {
-    tr: 'Sitedeki her cümle burada, üç dilde. Bir satıra tıklayıp düzenleyin; boş bırakılan dil İngilizceye düşer.',
-    en: 'Every sentence on the site, in all three languages. Click a row to edit; an empty language falls back to English.',
-  },
+  'texts.lead': { tr: 'Sitedeki her cümle burada, üç dilde. Bir satıra tıklayıp düzenleyin; boş bırakılan dilde İngilizcesi görünür.', en: 'Every sentence on the site, in all three languages. Click a row to edit; an empty language falls back to English.' },
   'texts.section': { tr: 'Bölüm', en: 'Section' },
   'texts.onlyEdited': { tr: 'Sadece düzenlenenler', en: 'Edited only' },
   'texts.key': { tr: 'Anahtar', en: 'Key' },
@@ -136,10 +115,7 @@ const DICT: Record<string, Label> = {
   'media.unused': { tr: 'Kullanılmıyor', en: 'Not used' },
   'media.tooBig': { tr: 'Dosya 15 MB’tan büyük', en: 'File is larger than 15 MB' },
   'media.notImage': { tr: 'Bu bir görsel dosyası değil', en: 'Not an image file' },
-  'media.videoNote': {
-    tr: 'Videolar için barındırılan bir .mp4 URL’i yapıştırın (tarayıcıya video yüklemek desteklenmiyor).',
-    en: 'For videos, paste a hosted .mp4 URL (uploading video into the browser is not supported).',
-  },
+  'media.videoNote': { tr: 'Videolar için bir .mp4 adresi yapıştırın; video dosyası yüklenemiyor.', en: 'For videos, paste the address of an .mp4 file; video files cannot be uploaded.' },
 
   // brand
   'brand.title': { tr: 'Marka ve iletişim', en: 'Brand & contact' },
@@ -160,41 +136,21 @@ const DICT: Record<string, Label> = {
   },
 
   // settings
-  'settings.title': { tr: 'Veri ve ayarlar', en: 'Data & settings' },
+  'settings.title': { tr: 'Ayarlar', en: 'Settings' },
   'settings.where': { tr: 'Veriler nerede?', en: 'Where is the data?' },
-  'settings.localBody': {
-    tr: 'Panelde yaptığınız değişiklikler ve istatistikler şu an yalnızca bu tarayıcıda (IndexedDB) saklanıyor. Başka biri ya da başka bir cihaz orijinal siteyi görür. Tarayıcı verileri temizlenirse değişiklikler kaybolur; düzenli olarak Export alın.',
-    en: 'Your changes and the analytics are kept in this browser only (IndexedDB). Anyone else, or another device, sees the original site. Clearing browser data loses them; export regularly.',
-  },
-  'settings.supabase': { tr: 'Supabase bağlandığında', en: 'When Supabase is connected' },
-  'settings.supabaseBody': {
-    tr: 'Değişiklikler veritabanına yazılır ve tüm ziyaretçilere yansır; istatistikler gerçek ziyaretçi trafiğini gösterir. Şimdiye kadar aldığınız Export dosyası Import ile aktarılır, yapılan iş kaybolmaz.',
-    en: 'Changes go to the database and reach every visitor; analytics show real traffic. The export you take now imports straight in, so nothing done so far is lost.',
-  },
-  'settings.exportBody': {
-    tr: 'Tüm değişiklikleri (metinler, listeler, görseller dahil) tek bir JSON dosyasına indirir.',
-    en: 'Downloads every change, uploads included, as one JSON file.',
-  },
-  'settings.importBody': {
-    tr: 'Bir Export dosyasını bu tarayıcıya yükler. Buradaki mevcut değişikliklerin yerini alır.',
-    en: 'Loads an export into this browser, replacing the changes here.',
-  },
+  'settings.localBody': { tr: 'Yerel önizlemede değişiklikler, talepler ve istatistikler yalnızca bu tarayıcıda saklanır. Tarayıcı verileri silinirse kaybolur; önemli değişikliklerden sonra yedek indirin. İndirdiğiniz yedek canlı sitenin paneline yüklenebilir.', en: 'In this local preview, changes, enquiries and statistics are kept in this browser only. Clearing browser data loses them, so export after important changes. The export can be imported into the live site’s panel.' },
+  'settings.exportBody': { tr: 'Bütün içerik değişikliklerini, yüklenen fotoğraflarla birlikte tek dosyaya indirir.', en: 'Downloads every content change, uploads included, as one file.' },
+  'settings.importBody': { tr: 'İndirilmiş bir yedeği yükler. Şu anki değişikliklerin yerini alır.', en: 'Loads an export, replacing the changes here.' },
   'settings.resetContent': { tr: 'Tüm içerik değişikliklerini sil', en: 'Discard all content changes' },
-  'settings.resetContentBody': {
-    tr: 'Site, koddaki orijinal haline döner. Geri alınamaz; önce Export almanız önerilir.',
-    en: 'Returns the site to what the code ships. Cannot be undone; export first.',
-  },
+  'settings.resetContentBody': { tr: 'Site ilk haline döner. Önce yedek indirmeniz önerilir.', en: 'Returns the site to how it first was. Export first.' },
   'settings.resetDone': { tr: 'Tüm değişiklikler silindi', en: 'All changes discarded' },
   'settings.analyticsData': { tr: 'İstatistik verisi', en: 'Analytics data' },
   'settings.eventCount': { tr: 'kayıtlı olay', en: 'events stored' },
   'settings.clearAnalytics': { tr: 'Tüm istatistikleri sil', en: 'Delete all analytics' },
 
   // analytics
-  'an.title': { tr: 'İstatistikler', en: 'Analytics' },
-  'an.localNote': {
-    tr: 'Yerel mod: sayılar yalnızca bu tarayıcıdan yapılan ziyaretleri içerir. Gerçek ziyaretçi trafiği için Supabase gerekli.',
-    en: 'Local mode: numbers include only visits made from this browser. Real traffic needs Supabase.',
-  },
+  'an.title': { tr: 'İstatistik', en: 'Statistics' },
+  'an.localNote': { tr: 'Yerel önizleme: sayılar yalnızca bu tarayıcıdan yapılan ziyaretleri içerir.', en: 'Local preview: the numbers include only visits made from this browser.' },
   'an.demoNote': {
     tr: 'Bu aralıkta örnek (demo) veri var. Gerçek veriyle karışmaması için işiniz bitince kaldırın.',
     en: 'Sample (demo) data is in range. Remove it when you are done so it does not mix with real data.',
@@ -306,6 +262,104 @@ const DICT: Record<string, Label> = {
   'an.ev.configurator': { tr: 'Villa editörü', en: 'Villa editor' },
   'an.scrolled': { tr: 'kaydırdı', en: 'scrolled' },
   'an.weekdays': { tr: 'Pzt,Sal,Çar,Per,Cum,Cmt,Paz', en: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun' },
+  'nav.seo': { tr: 'Google ve paylaşım', en: 'Google and sharing' },
+  'nav.enquiries': { tr: 'Talepler', en: 'Enquiries' },
+  'login.too-many': { tr: 'Çok fazla yanlış şifre girildi. 15 dakika sonra yeniden deneyin.', en: 'Too many wrong passwords. Try again in 15 minutes.' },
+  'login.not-configured': { tr: 'Panel girişi henüz açılmadı: Cloudflare’de ADMIN_PASSWORD tanımlanmalı.', en: 'Admin sign-in is not switched on yet: set ADMIN_PASSWORD in Cloudflare.' },
+  'login.offline': { tr: 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.', en: 'The server did not answer. Check your connection and try again.' },
+  'problem.conflict': { tr: 'Siz düzenlerken başka biri kaydetti. Sayfayı yenileyip değişikliğinizi yeniden yapın.', en: 'Someone else saved while you were editing. Reload the page and make your change again.' },
+  'problem.401': { tr: 'Oturumunuz sona erdi. Yeniden giriş yapın.', en: 'Your session has ended. Please sign in again.' },
+  'problem.no-storage': { tr: 'Fotoğraf deposu bağlı değil, bu yüzden yükleme yapılamıyor.', en: 'Photo storage is not connected, so uploads are not possible.' },
+  'problem.in-use': { tr: 'Bu fotoğraf sitede kullanılıyor. Önce kullanıldığı yerden kaldırın.', en: 'This photo is used on the site. Take it off the page first.' },
+  'problem.too-big': { tr: 'Dosya çok büyük.', en: 'The file is too large.' },
+  'problem.not-image': { tr: 'Bu tür dosya yüklenemiyor. JPG, PNG veya WebP seçin.', en: 'This kind of file cannot be uploaded. Choose a JPG, PNG or WebP.' },
+  'problem.other': { tr: 'İşlem tamamlanamadı. Bağlantınızı kontrol edip yeniden deneyin.', en: 'That did not work. Check your connection and try again.' },
+  'content.lead': { tr: 'Sitedeki metinler, fiyatlar ve fotoğraflar.', en: 'Text, prices and photos across the site.' },
+  'content.editOnSite': { tr: 'Sitede düzenle', en: 'Edit on the site' },
+  'content.main': { tr: 'Projeler ve yazılar', en: 'Projects and articles' },
+  'content.site': { tr: 'Bütün site', en: 'Whole site' },
+  'content.parts': { tr: 'Sayfa bölümleri', en: 'Page sections' },
+  'content.texts': { tr: 'Sitedeki her cümle, üç dilde', en: 'Every sentence on the site, in three languages' },
+  'content.brand': { tr: 'Şirket adı, telefon, WhatsApp, e-posta, adres', en: 'Company name, phone, WhatsApp, email, address' },
+  'content.projects': { tr: 'fiyatlar, fotoğraflar, getiri, ilerleme', en: 'prices, photos, yield, progress' },
+  'content.areas': { tr: 'Bali haritası ve lokasyonlar', en: 'the Bali map and locations' },
+  'content.insights': { tr: 'Insights sayfasındaki yazılar', en: 'articles on the Insights page' },
+  'content.heroSlides': { tr: 'ana sayfanın büyük fotoğrafları', en: 'the large photos on the home page' },
+  'content.ownerProfiles': { tr: 'kimler için inşa ediyoruz', en: 'who we build for' },
+  'content.process': { tr: 'inşa sürecinin adımları', en: 'the steps of a build' },
+  'content.testimonials': { tr: 'müşteri yorumları', en: 'what clients say' },
+  'content.faqs': { tr: 'sık sorulan sorular', en: 'frequently asked questions' },
+  'content.marketYields': { tr: 'karşılaştırma tablosu', en: 'the comparison table' },
+  'enq.lead': { tr: 'İletişim formundan ve villa tasarımından gelen mesajlar. Her biri ekibe e-postayla da gider.', en: 'Messages from the contact form and the villa editor. Each one is also emailed to the team.' },
+  'enq.leadLocal': { tr: 'İletişim formundan ve villa tasarımından gelen mesajlar. Yerel önizlemede yalnızca bu tarayıcıdan gönderilenler görünür, e-posta gitmez.', en: 'Messages from the contact form and the villa editor. This local preview shows only those sent from this browser, and no email goes out.' },
+  'enq.next': { tr: 'Yenilenmesine', en: 'Refreshes in' },
+  'enq.none': { tr: 'Henüz talep yok. Biri sitedeki formu gönderince burada görünür.', en: 'No enquiries yet. When someone sends a form on the site, it appears here.' },
+  'enq.loading': { tr: 'Yükleniyor…', en: 'Loading…' },
+  'enq.unread': { tr: 'okunmadı', en: 'unread' },
+  'enq.view': { tr: 'Aç', en: 'View' },
+  'enq.reads': { tr: 'Sitede kullandığı dil', en: 'Reads the site in' },
+  'enq.reply': { tr: 'E-postayla yanıtla', en: 'Reply by email' },
+  'enq.openDesign': { tr: 'Tasarımı aç', en: 'Open the design' },
+  'enq.markUnread': { tr: 'Okunmadı yap', en: 'Mark as unread' },
+  'enq.notMailed': { tr: 'Bu talebin e-posta bildirimi gitmedi.', en: 'The email notification for this one did not go out.' },
+  'enq.message': { tr: 'Mesaj', en: 'Message' },
+  'enq.design': { tr: 'Tasarım', en: 'The design' },
+  'enq.details': { tr: 'Ayrıntılar', en: 'Details' },
+  'enq.askTitle': { tr: 'Bu talep silinsin mi?', en: 'Delete this message?' },
+  'enq.askBody': { tr: 'Listeden kalıcı olarak silinir. Ekibe giden e-posta posta kutusunda kalır.', en: 'It is removed from this list for good. The email the team received stays in the mailbox.' },
+  'enq.askBodyLocal': { tr: 'Listeden kalıcı olarak silinir.', en: 'It is removed from this list for good.' },
+  'seo.lead': { tr: 'Sayfaların Google’da ve bağlantısı paylaşıldığında nasıl göründüğü. Boş bıraktığınız alanda otomatik metin kullanılır. Google sitenin İngilizcesini okuduğu için metinler İngilizce yazılır.', en: 'How each page looks in Google and when its link is shared. Leave a field empty to use the automatic text. Search engines read the English site, so write in English.' },
+  'seo.private': { tr: 'Site henüz herkese açık değil, bu yüzden Google’dan listelememesi isteniyor. Yazdıklarınız açılışta kullanılır.', en: 'The site is not public yet, so Google is asked not to list it. What you write here is ready for the launch.' },
+  'seo.own': { tr: 'Sizin metniniz', en: 'Your text' },
+  'seo.auto': { tr: 'Otomatik', en: 'Automatic' },
+  'seo.title': { tr: 'Başlık', en: 'Title' },
+  'seo.description': { tr: 'Açıklama', en: 'Description' },
+  'seo.photo': { tr: 'Paylaşım fotoğrafı', en: 'Photo for shared links' },
+  'seo.autoPhoto': { tr: 'Otomatik fotoğrafı kullan', en: 'Use the automatic photo' },
+  'seo.inGoogle': { tr: 'Google’da', en: 'In Google' },
+  'seo.shared': { tr: 'WhatsApp’ta veya sosyal medyada', en: 'On WhatsApp or social media' },
+  'seo.others': { tr: 'Projeler ve yazılar kendi başlıklarını, özetlerini ve fotoğraflarını kullanır; onları İçerik bölümünden düzenleyin.', en: 'Projects and articles use their own title, summary and photo; edit those under Content.' },
+  'seo.site': { tr: 'Bütün site', en: 'Whole site' },
+  'seo.sitePhoto': { tr: 'Genel paylaşım fotoğrafı', en: 'General sharing photo' },
+  'seo.sitePhotoHelp': { tr: 'Kendi fotoğrafı olmayan sayfalar için.', en: 'For pages without a photo of their own.' },
+  'seo.codeHelp': { tr: 'İnsanların siteyi Google’da nasıl bulduğunu gösteren ücretsiz rapor. Orada “HTML etiketi”ni seçip etiketi buraya yapıştırın.', en: 'Google’s free report on how people find the site. Choose “HTML tag” there and paste the tag here.' },
+  'seo.savedNote': { tr: 'Kaydedildi. Google yeni metni bir sonraki site güncellemesinde görür.', en: 'Saved. Search engines get the new text with the next site update.' },
+  'seo.leave': { tr: 'Kaydedilmemiş değişiklikler silinsin mi?', en: 'Leave without saving your changes?' },
+  'edit.toolbar': { tr: 'Site düzenleyici', en: 'Site editor' },
+  'edit.start': { tr: 'Bu sayfayı düzenle', en: 'Edit this page' },
+  'edit.panel': { tr: 'Panel', en: 'Admin' },
+  'edit.exit': { tr: 'Çık', en: 'Exit' },
+  'edit.page': { tr: 'Sayfa', en: 'Page' },
+  'edit.pages': { tr: 'Sayfalar', en: 'Pages' },
+  'edit.projects': { tr: 'Projeler', en: 'Projects' },
+  'edit.insights': { tr: 'Yazılar', en: 'Articles' },
+  'edit.saving': { tr: 'Kaydediliyor…', en: 'Saving…' },
+  'edit.failed': { tr: 'Kaydedilemedi. Yeniden deneyin.', en: 'Could not save. Please try again.' },
+  'edit.conflict': { tr: 'Siz düzenlerken başka biri kaydetti. Sayfayı yenileyip yeniden deneyin.', en: 'Someone else saved while you were editing. Reload the page and try again.' },
+  'edit.unsaved': { tr: 'kaydedilmemiş değişiklik', en: 'unsaved changes' },
+  'edit.savedLive': { tr: 'Kaydedildi, yayında', en: 'Saved and live' },
+  'edit.savedHere': { tr: 'Bu tarayıcıya kaydedildi', en: 'Saved in this browser' },
+  'edit.fields': { tr: 'Liste', en: 'Fields' },
+  'edit.discard': { tr: 'Vazgeç', en: 'Discard' },
+  'edit.none': { tr: 'Değişiklik yok', en: 'No changes' },
+  'edit.leaveTitle': { tr: 'Değişiklikler kaydedilsin mi?', en: 'Save your changes?' },
+  'edit.leaveBody': { tr: 'değişiklik henüz kaydedilmedi.', en: 'changes have not been saved.' },
+  'edit.leaveDiscard': { tr: 'Kaydetmeden çık', en: 'Discard and exit' },
+  'edit.leaveStay': { tr: 'Düzenlemeye devam et', en: 'Keep editing' },
+  'edit.leaveSave': { tr: 'Kaydet ve çık', en: 'Save and exit' },
+  'edit.all': { tr: 'Tüm liste', en: 'All fields' },
+  'edit.photo': { tr: 'Fotoğraf', en: 'Photo' },
+  'edit.text': { tr: 'Metin', en: 'Text' },
+  'edit.photoShared': { tr: 'Bu fotoğraf sitede birden çok yerde kullanılıyor; hepsinde değişir.', en: 'This photo is used in more than one place; it changes in all of them.' },
+  'edit.choose': { tr: 'Fotoğraf seç', en: 'Choose photo' },
+  'edit.undo': { tr: 'Geri al', en: 'Undo' },
+  'edit.default': { tr: 'Orijinale dön', en: 'Reset to default' },
+  'edit.values': { tr: '{süslü parantez} içindeki sözcüklerin yerine sayı veya isim gelir; onları olduğu gibi bırakın.', en: 'Words in {curly brackets} are filled in with a number or name; leave them as they are.' },
+  'edit.onPage': { tr: 'Bu sayfada', en: 'On this page' },
+  'edit.hint': { tr: 'Sayfadaki bir metne veya fotoğrafa tıklayın ya da buradan seçin.', en: 'Click any text or photo on the page, or choose it here.' },
+  'edit.figures': { tr: 'Fiyatları ve diğer bilgileri düzenle', en: 'Edit prices and other details' },
+  'edit.notSaved': { tr: 'Değişti, kaydedilmedi', en: 'Changed, not saved' },
+  'settings.cloudBody': { tr: 'Değişiklikler, talepler, istatistikler ve fotoğraflar sitenin Cloudflare hesabında saklanır ve bütün ziyaretçilere yansır. Son 100 kayıt veritabanında tutulur.', en: 'Changes, enquiries, statistics and photos are kept in the site’s Cloudflare account and reach every visitor. The last 100 saved versions are kept in the database.' },
 };
 
 @Injectable({ providedIn: 'root' })
@@ -317,6 +371,12 @@ export class AdminI18n {
     const lang = this.lang();
     if (typeof key !== 'string') return key[lang];
     return DICT[key]?.[lang] ?? key;
+  }
+
+  /** What to tell the team when something could not be done. */
+  problem(e: unknown): string {
+    const reason = e instanceof ApiError ? (e.status === 401 ? '401' : e.message) : e instanceof Error ? e.message : '';
+    return this.t(`problem.${reason}` in DICT ? `problem.${reason}` : 'problem.other');
   }
 
   set(lang: AdminLang): void {

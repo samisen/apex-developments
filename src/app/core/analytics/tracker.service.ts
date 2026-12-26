@@ -1,6 +1,7 @@
 import { DOCUMENT, Injectable, NgZone, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { isAdminPath } from '../site/hosts';
 import { AnalyticsStore } from './analytics-store';
 import { AnalyticsEvent, EventData, EventType } from './analytics.types';
 
@@ -98,7 +99,7 @@ export class TrackerService {
     const path = url.split(/[?#]/)[0] || '/';
     if (path === this.path && this.pageActive) return;
     this.leavePage(false);
-    if (path.startsWith('/admin')) return;
+    if (isAdminPath(path)) return;
 
     this.ensureSession(url);
     this.path = path;
@@ -253,6 +254,8 @@ export class TrackerService {
   /* ------------------------------------------------------------ buffer --- */
 
   private push(type: EventType, data?: EventData): void {
+    // someone editing the page is not a visitor
+    if (this.doc.body.classList.contains('cms-on')) return;
     this.buffer.push({ id: uid(), t: Date.now(), type, vid: this.vid, sid: this.sid, path: this.path, data });
   }
 
@@ -378,8 +381,8 @@ function osOf(ua: string): string {
 
 /**
  * A rough country from the time zone, falling back to the language's region.
- * Good enough to see which markets visit; Supabase can do better from the
- * request itself once events go through it.
+ * Good enough to see which markets visit; on Cloudflare the server replaces
+ * it with the country the request came from.
  */
 const TZ_COUNTRY: Record<string, string> = {
   'Europe/Istanbul': 'TR', 'Asia/Makassar': 'ID', 'Asia/Jakarta': 'ID', 'Asia/Jayapura': 'ID',

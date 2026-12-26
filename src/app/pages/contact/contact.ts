@@ -14,6 +14,10 @@ import { PageHeroComponent } from '../../shared/page-hero';
 import { I18nService, TranslatePipe } from '../../core/i18n';
 import { WhatsappService } from '../../core/whatsapp.service';
 import { TrackerService } from '../../core/analytics/tracker.service';
+import { EnquiryService } from '../../core/enquiries/enquiry.service';
+
+const BUDGETS = ['<250', '250-450', '450-700', '700-1000', '1000+', 'unsure'];
+const TIMELINES = ['0-3', '3-6', '6-12', '12+', 'exploring'];
 
 @Component({
   selector: 'app-contact',
@@ -39,6 +43,7 @@ export class ContactPage {
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   private readonly tracker = inject(TrackerService);
+  private readonly enquiries = inject(EnquiryService);
 
   readonly whatsapp = inject(WhatsappService);
   readonly brand = BRAND;
@@ -61,6 +66,8 @@ export class ContactPage {
     budget: [''],
     timeline: [''],
     consent: [false, [Validators.requiredTrue]],
+    // people never see this one; only bots fill it in
+    website: [''],
   });
 
   // nz-select renders finished strings, so these resolve here and follow the
@@ -73,20 +80,21 @@ export class ContactPage {
   );
 
   readonly budgets = computed(() =>
-    ['<250', '250-450', '450-700', '700-1000', '1000+', 'unsure'].map((value, i) => ({
+    BUDGETS.map((value, i) => ({
       value,
       label: this.i18n.t(`contact.budget${i + 1}`),
     })),
   );
 
   readonly timelines = computed(() =>
-    ['0-3', '3-6', '6-12', '12+', 'exploring'].map((value, i) => ({
+    TIMELINES.map((value, i) => ({
       value,
       label: this.i18n.t(`contact.timeline${i + 1}`),
     })),
   );
 
-  submit(): void {
+  async submit(): Promise<void> {
+    if (this.submitting()) return;
     if (this.form.invalid) {
       Object.values(this.form.controls).forEach((c) => {
         c.markAsDirty();
@@ -97,13 +105,26 @@ export class ContactPage {
     }
 
     this.submitting.set(true);
-    this.tracker.track('cta', { name: 'contact_submit', value: this.form.value.intendedUse ?? undefined });
-    // Demo only — no backend yet. The Supabase insert goes here.
-    setTimeout(() => {
-      this.submitting.set(false);
-      this.sent.set(true);
-      this.message.success(this.i18n.t('contact.success'));
-    }, 900);
+    const v = this.form.getRawValue();
+    const say = (key: string) => this.i18n.english(key);
+    const problem = await this.enquiries.send({
+      kind: 'contact',
+      name: v.name, email: v.email, phone: v.phone, message: v.message, website: v.website, plan: '',
+      details: [
+        { id: 'use', value: say(`contact.use.${v.intendedUse}`) },
+        { id: 'country', value: v.country },
+        { id: 'budget', value: v.budget && say(`contact.budget${BUDGETS.indexOf(v.budget) + 1}`) },
+        { id: 'timeline', value: v.timeline && say(`contact.timeline${TIMELINES.indexOf(v.timeline) + 1}`) },
+      ],
+    });
+    this.submitting.set(false);
+    if (problem) {
+      this.message.error(problem, { nzDuration: 8000 });
+      return;
+    }
+    this.tracker.track('cta', { name: 'contact_submit', value: v.intendedUse });
+    this.sent.set(true);
+    this.message.success(this.i18n.t('contact.success'));
   }
 
   reset(): void {

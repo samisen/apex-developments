@@ -1,4 +1,4 @@
-import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
+import { DOCUMENT, Injectable, InjectionToken, inject, signal } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeEn from '@angular/common/locales/en';
 import localeFr from '@angular/common/locales/fr';
@@ -16,6 +16,19 @@ import { CmsService } from '../cms/cms.service';
 
 const STORAGE_KEY = 'tirta-lang';
 
+/** Reads a language's file; the build reads it from disk instead of over the network. */
+export const DICTIONARY_LOADER = new InjectionToken<(locale: Locale) => Promise<Dictionary>>('DICTIONARY_LOADER', {
+  providedIn: 'root',
+  factory: () => {
+    const doc = inject(DOCUMENT);
+    return async (locale) => {
+      const res = await fetch(new URL(`i18n/${locale}.json`, doc.baseURI).toString(), { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      return (await res.json()) as Dictionary;
+    };
+  },
+});
+
 /** ng-zorro's own strings — dates, pagination, empty states, the carousel. */
 const NZ_LOCALES = { en: en_US, fr: fr_FR, tr: tr_TR } as const;
 
@@ -30,14 +43,15 @@ registerLocaleData(localeTr);
  * instant. English is always loaded as well: a key a translation has not
  * reached yet falls through to it rather than showing the visitor a key.
  *
- * Today the phrases are static JSON. When they move to a database, only
- * `fetchDictionary` below has to change.
+ * The files hold the shipped phrases; the team's edits come from the
+ * CmsService and are laid over them.
  */
 @Injectable({ providedIn: 'root' })
 export class I18nService {
   private readonly doc = inject(DOCUMENT);
   private readonly nz = inject(NzI18nService);
   private readonly cms = inject(CmsService);
+  private readonly loader = inject(DICTIONARY_LOADER);
 
   /** The phrases as the JSON files ship them, before the panel's edits. */
   private readonly cache = new Map<Locale, Dictionary>();
@@ -81,11 +95,6 @@ export class I18nService {
     this.locale.set(locale);
     this.nz.setLocale(NZ_LOCALES[locale]);
     this.doc.documentElement.setAttribute('lang', locale);
-    // index.html ships an English description; a share or a crawler that reads
-    // the rendered page should see the language the visitor is actually on
-    this.doc
-      .querySelector('meta[name="description"]')
-      ?.setAttribute('content', this.t('meta.description'));
     if (persist) this.persist(locale);
     this.version.update((v) => v + 1);
   }
@@ -99,7 +108,26 @@ export class I18nService {
   t(key: string, params?: TranslateParams): string {
     const phrase = this.active[key] ?? this.fallback[key];
     if (phrase === undefined) return key;
+    const text = params ? interpolate(phrase, params) : phrase;
+    return this.mark ? text + this.mark(key) : text;
+  }
+
+  /** The English phrase, for what the team reads whatever language the visitor uses. */
+  english(key: string, params?: TranslateParams): string {
+    const phrase = this.fallback[key] ?? key;
     return params ? interpolate(phrase, params) : phrase;
+  }
+
+  /**
+   * While the team edits a page, every phrase carries an invisible mark that
+   * says which key it came from (see core/cms/marks.ts), so a click on any
+   * text finds its phrase without a note in every template.
+   */
+  private mark: ((key: string) => string) | null = null;
+
+  setMark(mark: ((key: string) => string) | null): void {
+    this.mark = mark;
+    this.version.update((v) => v + 1);
   }
 
   /** True when the key exists in the active language or in English. */
@@ -121,10 +149,7 @@ export class I18nService {
   /** The one seam between the site and wherever the copy lives. */
   private async fetchDictionary(locale: Locale): Promise<Dictionary> {
     try {
-      const url = new URL(`i18n/${locale}.json`, this.doc.baseURI).toString();
-      const res = await fetch(url, { headers: { Accept: 'application/json' } });
-      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-      return (await res.json()) as Dictionary;
+      return await this.loader(locale);
     } catch (err) {
       // A missing dictionary must not take the site down: English is already
       // loaded by then, and the keys fall through to it.

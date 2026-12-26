@@ -108,7 +108,7 @@
   "contact.consentError": "Please confirm before sending.",
   "contact.country": "Country",
   "contact.countryPlaceholder": "Türkiye",
-  "contact.demoNote": "This is a demonstration site — the form does not reach anyone, and nothing is stored.",
+  "contact.privacyNote": "We use your details only to answer this enquiry.",
   "contact.email": "Email",
   "contact.emailError": "We need a valid email to reply to.",
   "contact.error": "A few fields still need attention.",
@@ -183,7 +183,6 @@
   "design.rooms": "Rooms",
   "design.roomsNote": "Set the area you want. The plan redraws around it, and the figure on the right is what the drawing actually gives you once the two wings line up.",
   "design.send": "Send to the team",
-  "design.send.demo": "Demonstration site — nothing is sent or stored.",
   "design.send.error": "A name and a valid email is all we need.",
   "design.send.intro": "We will come back with what it would really cost on a plot that exists, and what we would change about the plan.",
   "design.send.note": "Anything to add?",
@@ -1273,5 +1272,8 @@
   "area.nyang-nyang.life.hotels": "Almost none yet. The clifftops are mostly still empty, which is the opportunity and the risk.",
   "design.view.drafting": "Drafting",
   "design.view.classic": "Classic",
-  "design.view.label": "Drawing style"
+  "design.view.label": "Drawing style",
+  "form.failed": "Your message could not be sent. Please try again, or write to us on WhatsApp.",
+  "form.tooMany": "We already have several messages from you. If it is urgent, please write to us on WhatsApp.",
+  "form.invalid": "Please check your name and email address."
 }

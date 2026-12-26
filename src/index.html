@@ -5,7 +5,9 @@
   <title>Apex Developments — Bali Property Development &amp; Investment</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Bali property development and investment. Tailor-made villas designed around the way you want to live — and built to earn while you are away.">
+  <!-- replaced on every page that may be listed; see core/seo.service.ts -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:site_name" content="Apex Developments">
   <!-- Safari reads these before any stylesheet, and uses them for the area
        outside the page (the overscroll underlay) as well as the browser
        chrome. The JS below keeps them in step with an explicit toggle. -->
@@ -13,9 +15,8 @@
   <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/svg+xml" href="brand/apex-favicon.svg">
   <link rel="apple-touch-icon" href="brand/apex-favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin-wght-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
   <!-- both themes sit in the cache so swapping between them costs no round trip -->
   <link rel="preload" as="style" href="theme-light.css">
   <link rel="preload" as="style" href="theme-dark.css">
@@ -39,7 +40,48 @@
       var link = document.getElementById('theme-css');
       if (link) link.href = theme === 'dark' ? 'theme-dark.css' : 'theme-light.css';
     })();
+    // The admin panel has its own address (see core/site/hosts.ts).
+    (function (l) {
+      if (/^(www\.)?apexdevelopments\.id$/.test(l.hostname) && /^\/admin(\/|$)/.test(l.pathname)) l.replace('https://admin.apexdevelopments.id' + l.pathname + l.search);
+      // its front page is the panel, except when the site is opened there to edit it or to show clicks on it
+      else if (l.hostname === 'admin.apexdevelopments.id' && l.pathname === '/' && self === top && !/[?&]edit\b/.test(l.search)) l.replace('/admin');
+    })(location);
+    // The finished HTML is the English page behind the access door. Someone who
+    // will see something else (another language, or the open site) waits for
+    // that instead of watching it change; app.ts takes the class away.
+    (function (c) {
+      try {
+        var lang = localStorage.getItem('tirta-lang');
+        for (var i = 0, l = navigator.languages || []; !/^(en|fr|tr)$/.test(lang) && i < l.length; i++) lang = l[i].split('-')[0].toLowerCase();
+        if (lang === 'fr' || lang === 'tr' || localStorage.getItem('tirta-gate') || localStorage.getItem('apex-admin')) c.add('wait');
+      } catch (e) {}
+      // never leave the page empty if the site cannot start
+      setTimeout(function () { c.remove('wait'); }, 6000);
+    })(document.documentElement.classList);
+    // If a script cannot load (a deploy was spreading, or the browser kept a bad
+    // copy), fetch every script afresh and reload, once per five minutes at most.
+    window.apexRepair = function (url) {
+      try {
+        var last = +sessionStorage.getItem('apex-repair') || 0;
+        if (Date.now() - last < 300000) return;
+        sessionStorage.setItem('apex-repair', String(Date.now()));
+      } catch (e) { return; }
+      var seen = {};
+      // chunks name the chunks they need, so follow the names from main.js
+      var get = function (u) {
+        if (seen[u]) return;
+        seen[u] = 1;
+        return fetch(u, { cache: 'reload' }).then(function (r) { return r.text(); }).then(function (t) {
+          return Promise.all((t.match(/chunk-[\w-]+\.js/g) || []).map(get));
+        });
+      };
+      get('main.js').then(function () { if (url) location.assign(url); else location.reload(); }, function () {});
+    };
+    addEventListener('error', function (e) {
+      if (e.target && e.target.tagName === 'SCRIPT' && /main\.js/.test(e.target.src)) window.apexRepair();
+    }, true);
   </script>
+  <noscript><style>[data-reveal] { opacity: 1 !important; transform: none !important; }</style></noscript>
 </head>
 <body>
   <app-root></app-root>

@@ -2,11 +2,12 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": false
   },
   "newProjectRoot": "projects",
   "projects": {
-    "tirta-estate": {
+    "apex-developments": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -25,6 +26,7 @@
               }
             ],
             "styles": [
+              "src/fonts.css",
               "src/styles.css",
               {
                 "input": "src/themes/light.less",
@@ -41,6 +43,11 @@
               "includePaths": [
                 "node_modules"
               ]
+            },
+            "server": "src/main.server.ts",
+            "outputMode": "static",
+            "define": {
+              "APEX_LAUNCHED": "false"
             }
           },
           "configurations": {
@@ -71,10 +78,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "tirta-estate:build:production"
+              "buildTarget": "apex-developments:build:production"
             },
             "development": {
-              "buildTarget": "tirta-estate:build:development"
+              "buildTarget": "apex-developments:build:development"
             }
           },
           "defaultConfiguration": "development",

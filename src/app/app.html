@@ -8,6 +8,9 @@
   </main>
   <app-footer />
   <app-whatsapp-fab />
+  @if (!framed) {
+    @defer (when adminAuth.signedIn()) { <app-cms-edit-bar /> }
+  }
 } @else {
   <app-gate />
 }

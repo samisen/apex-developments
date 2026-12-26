@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -7,16 +8,17 @@ import { FooterComponent } from './layout/footer';
 import { WhatsappFabComponent } from './shared/whatsapp-fab';
 import { GateComponent } from './shared/gate';
 import { GateService } from './core/gate.service';
-import { STALE_BUNDLE_KEY } from './app.config';
 import { TranslatePipe } from './core/i18n';
 import { TrackerService } from './core/analytics/tracker.service';
 import { AdminAuthService } from './admin/admin-auth.service';
+import { CmsEditBarComponent } from './shared/cms-edit-bar';
+import { isAdminPath } from './core/site/hosts';
 
 @Component({
   selector: 'app-root',
   imports: [
     RouterOutlet, HeaderComponent, FooterComponent, WhatsappFabComponent, GateComponent,
-    TranslatePipe,
+    TranslatePipe, CmsEditBarComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
@@ -28,15 +30,24 @@ export class App {
 
   /** The site stays behind its door until the visitor has the code. */
   protected readonly gate = inject(GateService);
-  private readonly adminAuth = inject(AdminAuthService);
+  protected readonly adminAuth = inject(AdminAuthService);
 
   /** The admin panel brings its own chrome and its own sign-in. */
-  protected readonly inAdmin = signal(this.isAdminPath(this.doc.location?.pathname ?? ''));
+  protected readonly inAdmin = signal(isAdminPath(this.doc.location?.pathname ?? ''));
 
   /** Someone signed in to the panel is past the site's door as well. */
   protected readonly open = computed(() => this.gate.unlocked() || this.adminAuth.signedIn());
 
+  /** The panel's heatmap shows the site in a frame; no edit button there. */
+  protected readonly framed: boolean;
+
   constructor() {
+    const browser = isPlatformBrowser(inject(PLATFORM_ID));
+    const win = this.doc.defaultView;
+    this.framed = browser && win !== win?.top;
+    if (!browser) return;
+    // the page is drawn in the visitor's own language and theme from here on
+    this.doc.documentElement.classList.remove('wait');
     inject(TrackerService).start();
 
     /**
@@ -58,15 +69,11 @@ export class App {
         return;
       }
       if (!(e instanceof NavigationEnd)) return;
-      this.inAdmin.set(this.isAdminPath(e.urlAfterRedirects));
-
-      // this page arrived, so a bundle stale enough to have failed here is
-      // no longer stale — let a later failure try the reload again
-      try {
-        this.doc.defaultView?.sessionStorage.removeItem(STALE_BUNDLE_KEY + e.urlAfterRedirects);
-      } catch { /* private browsing */ }
+      this.inAdmin.set(isAdminPath(e.urlAfterRedirects));
 
       if (trigger === 'popstate') return;
+      // the first page was on screen before this ran, and may have been scrolled already
+      if (e.id === 1) return;
       // a fragment link is asking for a specific place on the page
       if (this.router.parseUrl(this.router.url).fragment) return;
 
@@ -77,11 +84,5 @@ export class App {
       win.requestAnimationFrame(top);
       win.setTimeout(top, 80);
     });
-  }
-
-  private isAdminPath(path: string): boolean {
-    const base = this.doc.baseURI ? new URL(this.doc.baseURI).pathname : '/';
-    const rel = path.startsWith(base) ? '/' + path.slice(base.length) : path;
-    return /^\/admin(\/|$|\?)/.test(rel);
   }
 }

@@ -35,22 +35,33 @@ export interface CmsDocument {
    */
   media: Record<string, string>;
   brand: BrandOverrides;
+  seo: SeoOverrides;
+}
+
+/** The team's own words for search results and shared links; anything empty is written automatically. */
+export interface SeoOverrides {
+  /** page id (see core/site/pages.ts) → what differs */
+  pages?: Record<string, { title?: string; description?: string; photo?: string }>;
+  /** For pages without a photo of their own. */
+  photo?: string;
+  /** Google Search Console's verification code. */
+  googleCode?: string;
 }
 
 export function emptyDocument(): CmsDocument {
-  return { schema: CMS_SCHEMA, updatedAt: null, translations: {}, collections: {}, media: {}, brand: {} };
+  return { schema: CMS_SCHEMA, updatedAt: null, translations: {}, collections: {}, media: {}, brand: {}, seo: {} };
 }
 
-/** A file added through the panel. Locally the bytes live in IndexedDB. */
+/** A file added through the panel. Locally the bytes live in IndexedDB; on Cloudflare in R2, without `blob` here. */
 export interface MediaUpload {
   id: string;
   name: string;
-  type: string;
+  type?: string;
   size: number;
-  width: number;
-  height: number;
+  width?: number;
+  height?: number;
   createdAt: string;
-  blob: Blob;
+  blob?: Blob;
 }
 
 /** What an export file holds: the document, plus every upload it refers to. */

@@ -1,9 +1,11 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   DOCUMENT,
   Directive,
   ElementRef,
   OnDestroy,
+  PLATFORM_ID,
   inject,
   input,
   numberAttribute,
@@ -69,7 +71,10 @@ export class RevealDirective implements AfterViewInit, OnDestroy {
   private readonly doc = inject(DOCUMENT);
   private readonly host = inject(ElementRef<HTMLElement>);
 
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+
   ngAfterViewInit(): void {
+    if (!this.browser) return;
     const el = this.host.nativeElement as HTMLElement;
 
     pending.add(el);

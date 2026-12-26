@@ -14,9 +14,6 @@
     </div>
   </header>
 
-  @if (localMode) {
-    <nz-alert class="adm-alert" nzType="warning" nzShowIcon [nzMessage]="'an.localNote' | at" />
-  }
   @if (report()?.hasDemo) {
     <nz-alert class="adm-alert" nzType="info" nzShowIcon [nzMessage]="'an.demoNote' | at" />
   }

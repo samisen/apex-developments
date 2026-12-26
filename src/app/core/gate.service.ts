@@ -1,5 +1,7 @@
-import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { GATE_ITERATIONS, GATE_KEY, GATE_SALT } from './gate-key';
+import { LAUNCHED } from './site/launch';
 
 const STORAGE_KEY = 'tirta-gate';
 
@@ -24,15 +26,15 @@ const STORAGE_KEY = 'tirta-gate';
 export class GateService {
   private readonly doc = inject(DOCUMENT);
 
-  readonly unlocked = signal(false);
+  readonly unlocked = signal(LAUNCHED);
   readonly checking = signal(false);
 
   /** True where the browser will not do the maths — a plain-http origin. */
   readonly unavailable = signal(false);
 
   constructor() {
-    const crypto = this.doc.defaultView?.crypto;
-    if (!crypto?.subtle) this.unavailable.set(true);
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+    if (!this.doc.defaultView?.crypto?.subtle) this.unavailable.set(true);
     if (this.read() === GATE_KEY) this.unlocked.set(true);
   }
 
@@ -53,6 +55,12 @@ export class GateService {
     } finally {
       this.checking.set(false);
     }
+  }
+
+  /** For the team, once they have signed in to the panel. */
+  open(): void {
+    this.write(GATE_KEY);
+    this.unlocked.set(true);
   }
 
   lock(): void {

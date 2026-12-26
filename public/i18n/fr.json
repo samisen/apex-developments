@@ -108,7 +108,7 @@
   "contact.consentError": "Merci de confirmer avant d’envoyer.",
   "contact.country": "Pays",
   "contact.countryPlaceholder": "France",
-  "contact.demoNote": "Ceci est un site de démonstration — le formulaire n’atteint personne et rien n’est conservé.",
+  "contact.privacyNote": "Nous utilisons vos coordonnées uniquement pour répondre à cette demande.",
   "contact.email": "E-mail",
   "contact.emailError": "Il nous faut un e-mail valide pour vous répondre.",
   "contact.error": "Quelques champs demandent encore votre attention.",
@@ -183,7 +183,6 @@
   "design.rooms": "Pièces",
   "design.roomsNote": "Indiquez la surface souhaitée. Le plan se redessine autour, et le chiffre à droite est ce que le dessin vous donne réellement une fois les deux ailes alignées.",
   "design.send": "Envoyer à l’équipe",
-  "design.send.demo": "Site de démonstration — rien n’est envoyé ni conservé.",
   "design.send.error": "Un nom et un e-mail valide suffisent.",
   "design.send.intro": "Nous reviendrons vers vous avec ce que cela coûterait réellement sur une parcelle existante, et ce que nous changerions au plan.",
   "design.send.note": "Quelque chose à ajouter ?",
@@ -1273,5 +1272,8 @@
   "area.nyang-nyang.life.hotels": "Presque aucun pour l’instant. Les falaises sont encore largement vides : c’est l’opportunité et le risque.",
   "design.view.drafting": "Dessin technique",
   "design.view.classic": "Classique",
-  "design.view.label": "Style du dessin"
+  "design.view.label": "Style du dessin",
+  "form.failed": "Votre message n’a pas pu être envoyé. Réessayez, ou écrivez-nous sur WhatsApp.",
+  "form.tooMany": "Nous avons déjà reçu plusieurs messages de votre part. Si c’est urgent, écrivez-nous sur WhatsApp.",
+  "form.invalid": "Vérifiez votre nom et votre adresse e-mail."
 }

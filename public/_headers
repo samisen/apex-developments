@@ -1,0 +1,55 @@
+# Cloudflare Pages response headers.
+#
+# The build keeps fixed names for main.js and the stylesheets (outputHashing
+# "none", because index.html links the two themes by name), so browsers must
+# check these with the server on every visit. Otherwise a visitor's cached
+# main.js asks for chunks a newer deploy has removed, and the page stays blank.
+/main.js
+  Cache-Control: no-cache
+/styles.css
+  Cache-Control: no-cache
+/theme-light.css
+  Cache-Control: no-cache
+/theme-dark.css
+  Cache-Control: no-cache
+/i18n/*
+  Cache-Control: no-cache
+
+# Checked on every visit too, although their names change with their contents:
+# while a deploy spreads, a chunk that has not arrived yet can be answered with
+# a page, and a browser told to keep that for good would stay blank.
+/chunk-*
+  Cache-Control: no-cache
+
+# Photos, videos and typefaces, by fixed names; a day is short enough if one is ever replaced.
+/media/*
+  Cache-Control: public, max-age=86400
+/img/*
+  Cache-Control: public, max-age=86400
+/fonts/*
+  Cache-Control: public, max-age=86400
+
+# - frame-ancestors: only this site may show its own pages in a frame (the
+#   admin's click heatmap does); on other sites a hidden frame could trick
+#   people into clicking here.
+# - script-src: only our own scripts run. The build replaces INLINE_SCRIPTS
+#   with a fingerprint of each script written into the pages. The one outside
+#   address is Cloudflare's own visit counter, which Cloudflare adds to pages.
+# - photos and videos may come from any https address, as the admin allows.
+/*
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com INLINE_SCRIPTS; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# The project's own Cloudflare address and previews are copies: only the real domain should be listed.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+# The team's address shows a copy of the site to edit; only the public one may be listed.
+https://admin.apexdevelopments.id/*
+  X-Robots-Tag: noindex

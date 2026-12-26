@@ -1,0 +1,9 @@
+# Old addresses. The same list is in src/app/app.routes.ts, for links followed inside the site.
+/areas /locations 301
+/about /how-we-build 301
+/operations /how-we-build 301
+/management /how-we-build 301
+/how-it-works /how-we-build 301
+# The admin panel is a browser app: one page answers all its addresses.
+/admin /admin-app 200
+/admin/* /admin-app 200

@@ -9,7 +9,7 @@ import { AnalyticsStore } from '../core/analytics/analytics-store';
 import { AdminI18n, AdminTranslatePipe } from './admin-i18n';
 import { AdminActions } from './admin-actions';
 
-/** Where the data lives today, how to move it, and how to start over. */
+/** Where the data lives, how to back it up, and how to start over. */
 @Component({
   selector: 'app-admin-settings',
   imports: [DecimalPipe, NzButtonModule, NzIconModule, NzPopconfirmModule, AdminTranslatePipe],
@@ -22,9 +22,7 @@ import { AdminActions } from './admin-actions';
 
       <div class="adm-card">
         <h2>{{ 'settings.where' | at }}</h2>
-        <p>{{ 'settings.localBody' | at }}</p>
-        <h2 class="mt">{{ 'settings.supabase' | at }}</h2>
-        <p>{{ 'settings.supabaseBody' | at }}</p>
+        <p>{{ (local ? 'settings.localBody' : 'settings.cloudBody') | at }}</p>
       </div>
 
       <div class="adm-card row">
@@ -68,7 +66,6 @@ import { AdminActions } from './admin-actions';
     `
       .narrow { max-width: 820px; }
       p { margin: 0; font-size: 14px; line-height: 1.6; }
-      .mt { margin-top: 16px !important; }
       .row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
       .row > div { flex: 1 1 320px; }
       .row h2 { margin-bottom: 4px !important; }
@@ -82,6 +79,7 @@ export class SettingsPage {
   private readonly i18n = inject(AdminI18n);
   protected readonly actions = inject(AdminActions);
 
+  protected readonly local = this.cms.mode === 'local';
   protected readonly events = signal(0);
 
   constructor() {

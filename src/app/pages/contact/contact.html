@@ -10,6 +10,7 @@
     <div class="form-col">
       @if (!sent()) {
         <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="submit()">
+          <input class="hp" formControlName="website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="row-2">
             <nz-form-item>
               <nz-form-label nzRequired nzFor="name">{{ 'contact.name' | t }}</nz-form-label>
@@ -121,7 +122,7 @@
             </a>
           </div>
 
-          <p class="form-note">{{ 'contact.demoNote' | t }}</p>
+          <p class="form-note">{{ 'contact.privacyNote' | t }}</p>
         </form>
       } @else {
         <nz-result

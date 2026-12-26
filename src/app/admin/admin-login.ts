@@ -6,6 +6,8 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzSegmentedModule } from 'ng-zorro-antd/segmented';
 import { ApexLogoComponent } from '../shared/apex-logo';
+import { backendEnabled } from '../core/backend/api';
+import { isAdminPath } from '../core/site/hosts';
 import { AdminAuthService } from './admin-auth.service';
 import { AdminI18n, AdminLang, AdminTranslatePipe } from './admin-i18n';
 
@@ -27,17 +29,18 @@ import { AdminI18n, AdminLang, AdminTranslatePipe } from './admin-i18n';
             autocomplete="current-password"
             [placeholder]="'login.password' | at"
             [(ngModel)]="password"
-            [nzStatus]="wrong() ? 'error' : ''"
+            [nzStatus]="problem() ? 'error' : ''"
+            [attr.aria-label]="'login.password' | at"
             autofocus
           />
         </nz-input-wrapper>
-        @if (wrong()) {
-          <p class="error">{{ 'login.wrong' | at }}</p>
+        @if (problem()) {
+          <p class="error" role="alert">{{ problem() | at }}</p>
         }
         <button nz-button nzType="primary" nzBlock [nzLoading]="auth.checking()" type="submit">
           {{ 'login.submit' | at }}
         </button>
-        <p class="note">{{ 'login.note' | at }}</p>
+        @if (local) { <p class="note">{{ 'login.note' | at }}</p> }
         <nz-segmented
           class="lang"
           [nzOptions]="langs"
@@ -52,7 +55,7 @@ import { AdminI18n, AdminLang, AdminTranslatePipe } from './admin-i18n';
   styles: [
     `
       .wrap {
-        min-height: 100vh;
+        min-height: 100svh;
         display: grid;
         place-items: center;
         padding: 16px;
@@ -81,20 +84,30 @@ export class AdminLoginPage {
   private readonly router = inject(Router);
 
   protected password = '';
-  protected readonly wrong = signal(false);
+  protected readonly problem = signal('');
+  protected readonly local = !backendEnabled();
   protected readonly langs: { label: string; value: AdminLang }[] = [
     { label: 'Türkçe', value: 'tr' },
     { label: 'English', value: 'en' },
   ];
 
   constructor() {
-    if (this.auth.signedIn()) void this.router.navigateByUrl('/admin');
+    void this.auth.ready.then(() => {
+      if (this.auth.signedIn()) this.enter();
+    });
   }
 
   async submit(): Promise<void> {
-    this.wrong.set(false);
-    const ok = await this.auth.signIn(this.password);
-    if (ok) void this.router.navigateByUrl('/admin');
-    else this.wrong.set(true);
+    if (!this.password) return;
+    this.problem.set('');
+    const result = await this.auth.signIn(this.password);
+    if (result === 'ok') this.enter();
+    else this.problem.set(`login.${result}`);
+  }
+
+  /** To the page that was asked for before signing in. */
+  private enter(): void {
+    const to = new URLSearchParams(this.router.url.split('?')[1]).get('to');
+    void this.router.navigateByUrl(to && isAdminPath(to) ? to : '/admin');
   }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "tirta-estate",
+  "name": "apex-developments",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
@@ -7,11 +7,13 @@
     "prestart": "node scripts/gate-key.mjs",
     "start": "ng serve",
     "prebuild": "node scripts/gate-key.mjs",
-    "build": "ng build",
+    "build": "ng build && node scripts/finish-build.mjs",
     "prewatch": "node scripts/gate-key.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "gate:key": "node scripts/gate-key.mjs"
+    "gate:key": "node scripts/gate-key.mjs",
+    "check:server": "tsc -p functions/tsconfig.json",
+    "password": "node scripts/site-password.mjs"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -21,7 +23,9 @@
     "@angular/core": "^22.3.4",
     "@angular/forms": "^22.3.4",
     "@angular/platform-browser": "^22.3.4",
+    "@angular/platform-server": "^22.3.4",
     "@angular/router": "^22.3.4",
+    "@angular/ssr": "^22.3.2",
     "ng-zorro-antd": "^22.2.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
@@ -30,13 +34,15 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/playfair-display": "^6.0.0",
     "jsdom": "^28.0.0",
     "less": "^4.9.1",
     "prettier": "^3.8.1",
     "typescript": "~6.0.3",
     "vitest": "^4.0.8"
   },
-  "description": "Bali leasehold development and rental-management demo site (Angular 22 + ng-zorro-antd)",
+  "description": "Apex Developments: Bali villas, with the villa editor and the team's own admin panel (Angular 22, ng-zorro, Cloudflare Pages)",
   "engines": {
     "node": "^24.15.0 || >=26.0.0"
   }

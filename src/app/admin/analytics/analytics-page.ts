@@ -51,7 +51,6 @@ export class AnalyticsPage {
   protected readonly report = signal<Report | null>(null);
   protected readonly tab = signal(0);
   protected readonly behaviourPage = signal<string | null>(null);
-  protected readonly localMode = this.store.mode === 'local';
 
   protected readonly ranges = computed(() =>
     (['today', '7', '30', '90'] as RangeId[]).map((value) => ({ value, label: this.i18n.t(`an.range.${value}`) })),

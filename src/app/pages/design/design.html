@@ -730,6 +730,7 @@
       <pre class="send-summary">{{ summaryText() }}</pre>
 
       <form nz-form nzLayout="vertical" [formGroup]="sendForm" (ngSubmit)="submitSend()">
+        <input class="hp" formControlName="website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <nz-form-item>
           <nz-form-label nzRequired nzFor="sn">{{ 'contact.name' | t }}</nz-form-label>
           <nz-form-control [nzErrorTip]="'contact.nameError' | t">
@@ -767,7 +768,7 @@
         {{ 'design.send.whatsapp' | t }}
       </a>
 
-      <p class="send-note">{{ 'design.send.demo' | t }}</p>
+      <p class="send-note">{{ 'contact.privacyNote' | t }}</p>
     } @else {
       <div class="send-done">
         <nz-icon nzType="check-circle" class="done-icon" />

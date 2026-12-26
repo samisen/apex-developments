@@ -32,6 +32,8 @@ import {
 } from '../../core/yield-model';
 import { I18nService, TranslatePipe, TranslateParams } from '../../core/i18n';
 import { WhatsappService } from '../../core/whatsapp.service';
+import { EnquiryService } from '../../core/enquiries/enquiry.service';
+import { EnquiryDetail } from '../../core/enquiries/enquiry';
 import { TrackerService } from '../../core/analytics/tracker.service';
 import { DrawStyle, axes, chainDims, furniture } from './drafting';
 import { CatalogService } from '../../core/catalog.service';
@@ -114,6 +116,7 @@ export class DesignPage {
   private readonly i18n = inject(I18nService);
   private readonly whatsapp = inject(WhatsappService);
   private readonly tracker = inject(TrackerService);
+  private readonly enquiries = inject(EnquiryService);
   private readonly editorEl = viewChild<ElementRef<HTMLElement>>('editorEl');
 
   readonly brand = BRAND;
@@ -671,6 +674,8 @@ export class DesignPage {
     name: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
     note: [''],
+    // people never see this one; only bots fill it in
+    website: [''],
   });
 
   openSend(): void {
@@ -679,7 +684,8 @@ export class DesignPage {
     this.tracker.track('configurator', { name: 'send_open' });
   }
 
-  submitSend(): void {
+  async submitSend(): Promise<void> {
+    if (this.sending()) return;
     if (this.sendForm.invalid) {
       Object.values(this.sendForm.controls).forEach((c) => {
         c.markAsDirty();
@@ -689,13 +695,43 @@ export class DesignPage {
       return;
     }
     this.sending.set(true);
+    const v = this.sendForm.getRawValue();
+    const problem = await this.enquiries.send({
+      kind: 'villa',
+      name: v.name, email: v.email, phone: '', message: v.note, website: v.website,
+      details: this.briefDetails(),
+      plan: encodePlan(this.config(), this.nights(), this.rateOverride()),
+    });
+    this.sending.set(false);
+    if (problem) {
+      this.message.error(problem, { nzDuration: 8000 });
+      return;
+    }
     this.tracker.track('cta', { name: 'design_send' });
-    // Demo only — this is where the configuration and the lead are posted.
-    setTimeout(() => {
-      this.sending.set(false);
-      this.sent.set(true);
-      this.message.success(this.i18n.t('design.send.success'));
-    }, 800);
+    this.sent.set(true);
+    this.message.success(this.i18n.t('design.send.success'));
+  }
+
+  /** The design as the team reads it: in English, whatever language it was drawn in. */
+  private briefDetails(): EnquiryDetail[] {
+    const c = this.config();
+    const s = this.study();
+    const say = (list: readonly { id: string; name: string }[], id: string) => this.i18n.english(list.find((x) => x.id === id)?.name ?? id);
+    return [
+      { id: 'area', value: this.i18n.english(this.area().name) },
+      { id: 'style', value: say(STYLES, c.style) },
+      { id: 'bedrooms', value: String(c.bedrooms) },
+      { id: 'storeys', value: String(c.storeys) },
+      { id: 'built', value: `${s.builtSqm} m²` },
+      { id: 'land', value: `${c.landSqm} m²` },
+      { id: 'pool', value: say(POOLS, c.pool) },
+      { id: 'finish', value: say(FINISHES, c.finish) },
+      { id: 'options', value: c.extras.map((e) => say(EXTRAS, e)).join(', ') },
+      { id: 'total', value: this.money(s.total) },
+      { id: 'yield', value: `${s.netYield.toFixed(1)}%` },
+      { id: 'nights', value: String(s.occupiedNights) },
+      { id: 'rate', value: this.money(s.nightlyRate) },
+    ];
   }
 
   closeSend(): void {

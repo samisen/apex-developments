@@ -1,0 +1,16 @@
+{
+  // The Worker that emails form enquiries to the team; see index.ts.
+  "name": "apex-mailer",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_email": [
+    // only ever to the team's address
+    { "name": "EMAIL", "destination_address": "hello@apexdevelopments.id" }
+  ],
+  "vars": {
+    "CONTACT_TO": "hello@apexdevelopments.id",
+    "CONTACT_FROM": "website@apexdevelopments.id"
+  }
+}

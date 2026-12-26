@@ -108,7 +108,7 @@
   "contact.consentError": "Göndermeden önce lütfen onaylayın.",
   "contact.country": "Ülke",
   "contact.countryPlaceholder": "Türkiye",
-  "contact.demoNote": "Bu bir tanıtım sitesidir — form kimseye ulaşmaz ve hiçbir şey saklanmaz.",
+  "contact.privacyNote": "Bilgilerinizi yalnızca bu talebe yanıt vermek için kullanırız.",
   "contact.email": "E-posta",
   "contact.emailError": "Yanıtlayabilmemiz için geçerli bir e-posta gerekiyor.",
   "contact.error": "Birkaç alan hâlâ eksik.",
@@ -183,7 +183,6 @@
   "design.rooms": "Odalar",
   "design.roomsNote": "İstediğiniz alanı belirleyin. Plan onun etrafında yeniden çizilir ve sağdaki rakam, iki kanat hizalandığında çizimin size gerçekte verdiğidir.",
   "design.send": "Ekibe gönder",
-  "design.send.demo": "Tanıtım sitesi — hiçbir şey gönderilmez veya saklanmaz.",
   "design.send.error": "Bir isim ve geçerli bir e-posta yeterli.",
   "design.send.intro": "Gerçek bir parselde bunun ne kadara mal olacağını ve planda neleri değiştireceğimizi size ileteceğiz.",
   "design.send.note": "Eklemek istediğiniz bir şey var mı?",
@@ -1273,5 +1272,8 @@
   "area.nyang-nyang.life.hotels": "Henüz neredeyse hiç. Uçurumlar büyük ölçüde hâlâ boş — fırsat da bu, risk de.",
   "design.view.drafting": "Teknik çizim",
   "design.view.classic": "Klasik",
-  "design.view.label": "Çizim stili"
+  "design.view.label": "Çizim stili",
+  "form.failed": "Mesajınız gönderilemedi. Yeniden deneyin ya da bize WhatsApp’tan yazın.",
+  "form.tooMany": "Sizden birkaç mesaj aldık. Acilse lütfen bize WhatsApp’tan yazın.",
+  "form.invalid": "Lütfen adınızı ve e-posta adresinizi kontrol edin."
 }

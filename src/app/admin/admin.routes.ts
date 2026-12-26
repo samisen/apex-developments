@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { Router, Routes } from '@angular/router';
+import { CanActivateFn, Router, Routes } from '@angular/router';
 import { provideNzIconsPatch } from 'ng-zorro-antd/icon';
 import {
   BarChartOutline, BgColorsOutline, CloudDownloadOutline, CloudUploadOutline, CopyOutline,
@@ -7,13 +7,15 @@ import {
   FileTextOutline, FireOutline, FontSizeOutline, FunnelPlotOutline, HistoryOutline, IdcardOutline,
   LinkOutline, LogoutOutline, OrderedListOutline, PictureOutline, ReloadOutline, RollbackOutline,
   SaveOutline, SettingOutline, UndoOutline, UnorderedListOutline, UploadOutline, UserOutline,
-  VideoCameraOutline, LockOutline, ArrowUpOutline, ArrowDownOutline, ExperimentOutline,
+  VideoCameraOutline, LockOutline, ArrowUpOutline, ArrowDownOutline, ExperimentOutline, InboxOutline, GlobalOutline,
 } from '@ant-design/icons-angular/icons';
 import { AdminAuthService } from './admin-auth.service';
 
-const signedIn = () => {
+const signedIn: CanActivateFn = async (_, state) => {
   const auth = inject(AdminAuthService);
-  return auth.signedIn() || inject(Router).createUrlTree(['/admin/login']);
+  const router = inject(Router);
+  await auth.ready;
+  return auth.signedIn() || router.createUrlTree(['/admin/login'], { queryParams: state.url === '/admin' ? {} : { to: state.url } });
 };
 
 export const ADMIN_ROUTES: Routes = [
@@ -26,7 +28,7 @@ export const ADMIN_ROUTES: Routes = [
         FileTextOutline, FireOutline, FontSizeOutline, FunnelPlotOutline, HistoryOutline, IdcardOutline,
         LinkOutline, LogoutOutline, OrderedListOutline, PictureOutline, ReloadOutline, RollbackOutline,
         SaveOutline, SettingOutline, UndoOutline, UnorderedListOutline, UploadOutline, UserOutline,
-        VideoCameraOutline, LockOutline, ArrowUpOutline, ArrowDownOutline, ExperimentOutline,
+        VideoCameraOutline, LockOutline, ArrowUpOutline, ArrowDownOutline, ExperimentOutline, InboxOutline, GlobalOutline,
       ]),
     ],
     children: [
@@ -40,7 +42,16 @@ export const ADMIN_ROUTES: Routes = [
         canActivate: [signedIn],
         loadComponent: () => import('./admin-shell').then((m) => m.AdminShell),
         children: [
-          { path: '', loadComponent: () => import('./overview').then((m) => m.OverviewPage), title: 'Admin' },
+          { path: '', pathMatch: 'full', redirectTo: 'statistics' },
+          { path: 'analytics', redirectTo: 'statistics' },
+          { path: 'content', loadComponent: () => import('./content').then((m) => m.ContentPage), title: 'Admin · Content' },
+          { path: 'enquiries', loadComponent: () => import('./enquiries').then((m) => m.EnquiriesPage), title: 'Admin · Enquiries' },
+          {
+            path: 'seo',
+            loadComponent: () => import('./seo').then((m) => m.SeoPage),
+            canDeactivate: [(page: { canLeave(): boolean }) => page.canLeave()],
+            title: 'Admin · Google',
+          },
           { path: 'texts', loadComponent: () => import('./texts').then((m) => m.TextsPage), title: 'Admin · Texts' },
           { path: 'media', loadComponent: () => import('./media').then((m) => m.MediaPage), title: 'Admin · Media' },
           { path: 'brand', loadComponent: () => import('./brand-settings').then((m) => m.BrandSettingsPage), title: 'Admin · Brand' },
@@ -56,9 +67,9 @@ export const ADMIN_ROUTES: Routes = [
             title: 'Admin · Edit',
           },
           {
-            path: 'analytics',
+            path: 'statistics',
             loadComponent: () => import('./analytics/analytics-page').then((m) => m.AnalyticsPage),
-            title: 'Admin · Analytics',
+            title: 'Admin · Statistics',
           },
         ],
       },

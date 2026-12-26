@@ -1,100 +1,30 @@
-<ng-template #nav>
-  <div class="brand">
-    <app-apex-logo class="logo" mark="full" />
-    <span class="tag">{{ 'app.title' | at }}</span>
-  </div>
-  <ul nz-menu nzMode="inline" class="menu" (click)="navOpen.set(false)">
-    <li nz-menu-item nzMatchRouter nzMatchRouterExact>
-      <a routerLink="/admin"><nz-icon nzType="dashboard" /><span>{{ 'nav.overview' | at }}</span></a>
-    </li>
-    <li nz-menu-group [nzTitle]="'nav.content' | at">
-      <ul>
-        <li nz-menu-item nzMatchRouter>
-          <a routerLink="/admin/texts"><nz-icon nzType="font-size" /><span>{{ 'nav.texts' | at }}</span></a>
-        </li>
-        @for (c of collections; track c.id) {
-          <li nz-menu-item nzMatchRouter>
-            <a [routerLink]="['/admin/content', c.id]">
-              <nz-icon nzType="unordered-list" /><span>{{ c.label | at }}</span>
-            </a>
-          </li>
-        }
-        <li nz-menu-item nzMatchRouter>
-          <a routerLink="/admin/media"><nz-icon nzType="picture" /><span>{{ 'nav.media' | at }}</span></a>
-        </li>
-        <li nz-menu-item nzMatchRouter>
-          <a routerLink="/admin/brand"><nz-icon nzType="idcard" /><span>{{ 'nav.brand' | at }}</span></a>
-        </li>
-      </ul>
-    </li>
-    <li nz-menu-group [nzTitle]="'nav.analytics' | at">
-      <ul>
-        <li nz-menu-item nzMatchRouter>
-          <a routerLink="/admin/analytics"><nz-icon nzType="bar-chart" /><span>{{ 'nav.analytics' | at }}</span></a>
-        </li>
-      </ul>
-    </li>
-    <li nz-menu-item nzMatchRouter>
-      <a routerLink="/admin/settings"><nz-icon nzType="database" /><span>{{ 'nav.settings' | at }}</span></a>
-    </li>
-  </ul>
-</ng-template>
-
-<nz-layout class="admin">
-  <nz-sider class="sider" nzWidth="248px" nzTheme="light">
-    <ng-container [ngTemplateOutlet]="nav" />
-  </nz-sider>
-
-  <nz-drawer
-    [nzVisible]="navOpen()"
-    nzPlacement="left"
-    [nzClosable]="false"
-    [nzWidth]="264"
-    [nzBodyStyle]="{ padding: 0 }"
-    (nzOnClose)="navOpen.set(false)"
-  >
-    <ng-container *nzDrawerContent [ngTemplateOutlet]="nav" />
-  </nz-drawer>
-
-  <nz-layout>
-    <nz-header class="top">
-      <button nz-button nzType="text" class="burger" (click)="navOpen.set(true)" aria-label="Menu">
-        <nz-icon nzType="menu" />
-      </button>
-
-      @if (cms.mode === 'local') {
-        <span class="mode" nz-tooltip [nzTooltipTitle]="'shell.localMode' | at">
-          <nz-icon nzType="database" /> Local
-        </span>
+<div class="admin">
+  <aside class="side">
+    <a class="brand" routerLink="/admin/statistics">
+      <app-apex-logo class="logo" mark="full" label="Apex Developments" />
+      <span>{{ 'app.title' | at }}</span>
+    </a>
+    <nav [attr.aria-label]="'app.title' | at">
+      @for (m of menu; track m.path) {
+        <a [routerLink]="m.path" routerLinkActive="is-active" [class.first]="m.count && inbox.unread()">
+          <nz-icon [nzType]="m.icon" /> {{ m.label | at }}
+          @if (m.count && inbox.unread(); as n) {
+            <span class="count">{{ n > 99 ? '99+' : n }}<span class="sr-only"> {{ 'enq.unread' | at }}</span></span>
+          }
+        </a>
       }
-      @if (cms.changeCount().total) {
-        <span class="changes">{{ cms.changeCount().total }} {{ 'shell.changes' | at }}</span>
-      }
-
-      <span class="spacer"></span>
-
-      <button nz-button nzSize="small" (click)="actions.exportChanges()">
-        <nz-icon nzType="cloud-download" /><span class="label">{{ 'shell.export' | at }}</span>
-      </button>
-      <button nz-button nzSize="small" (click)="actions.importChanges()">
-        <nz-icon nzType="cloud-upload" /><span class="label">{{ 'shell.import' | at }}</span>
-      </button>
-      <nz-segmented
-        nzSize="small"
-        [nzOptions]="langs"
-        [ngModel]="i18n.lang()"
-        (ngModelChange)="i18n.set($any($event))"
-      />
-      <a nz-button nzType="text" nzSize="small" [href]="siteHref" target="_blank" rel="noopener">
-        <nz-icon nzType="export" /><span class="label">{{ 'shell.viewSite' | at }}</span>
-      </a>
-      <button nz-button nzType="text" nzSize="small" (click)="signOut()" [attr.aria-label]="'shell.signOut' | at">
-        <nz-icon nzType="logout" />
-      </button>
-    </nz-header>
-
-    <nz-content class="content">
-      <router-outlet />
-    </nz-content>
-  </nz-layout>
-</nz-layout>
+    </nav>
+    <div class="side-foot">
+      <a [href]="editUrl" target="_blank" rel="noopener"><nz-icon nzType="edit" /> {{ 'content.editOnSite' | at }}</a>
+      <a [href]="siteUrl" target="_blank" rel="noopener"><nz-icon nzType="eye" /> {{ 'shell.viewSite' | at }}</a>
+      <button type="button" (click)="signOut()"><nz-icon nzType="logout" /> {{ 'shell.signOut' | at }}</button>
+      <nz-segmented nzSize="small" [nzOptions]="langs" [ngModel]="i18n.lang()" (ngModelChange)="i18n.set($any($event))" />
+    </div>
+  </aside>
+  <main class="main">
+    @if (cms.mode === 'local') {
+      <p class="adm-notice"><nz-icon nzType="database" /> <span>{{ 'shell.localMode' | at }}</span></p>
+    }
+    <router-outlet />
+  </main>
+</div>

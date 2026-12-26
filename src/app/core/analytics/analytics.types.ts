@@ -2,8 +2,8 @@
  * The site's own analytics, as events.
  *
  * Everything the dashboard shows is computed from this one stream, so the
- * same rows can sit in IndexedDB today and in a Supabase table tomorrow
- * (`analytics_events` in supabase/schema.sql) without the reports changing.
+ * same rows can sit in IndexedDB or in Cloudflare D1 (`events` in migrations/)
+ * without the reports changing.
  *
  * Nothing here identifies a person: the visitor id is a random string kept in
  * the visitor's own browser, and no IP address, name or e-mail is recorded.

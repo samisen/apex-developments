@@ -158,7 +158,7 @@ export class HeaderComponent {
       const nav = this.navEl()?.nativeElement;
       const items = this.navItems();
       const view = this.doc.defaultView;
-      if (!nav || !view || !items.length) return;
+      if (!nav || !view || !items.length || typeof ResizeObserver === 'undefined') return;
 
       this.measuring = true;
       this.navVisible.set(this.navBar.length);

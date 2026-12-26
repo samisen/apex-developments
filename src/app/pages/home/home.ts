@@ -1,8 +1,10 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DOCUMENT,
   ElementRef,
+  PLATFORM_ID,
   effect,
   inject,
   signal,
@@ -27,6 +29,7 @@ const SLIDE_HOLD_MS = 6500;
 })
 export class HomePage {
   private readonly doc = inject(DOCUMENT);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly brand = BRAND;
   readonly slides = HERO_SLIDES;
@@ -53,7 +56,7 @@ export class HomePage {
      */
     effect((onCleanup) => {
       const view = this.doc.defaultView;
-      if (!view || this.slides.length < 2) return;
+      if (!this.browser || !view || this.slides.length < 2) return;
       if (view.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
       let timer = 0;
@@ -91,7 +94,7 @@ export class HomePage {
     effect((onCleanup) => {
       const el = this.stagesEl()?.nativeElement;
       const view = this.doc.defaultView;
-      if (!el || !view) return;
+      if (!this.browser || !el || !view) return;
 
       let frame = 0;
       const measure = () => {
