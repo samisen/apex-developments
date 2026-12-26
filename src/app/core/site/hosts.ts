@@ -21,4 +21,4 @@ export const isVisitorHost = (hostname: string): boolean => hostname === SITE_HO
 export const isAdminPath = (path: string): boolean => /^\/admin(\/|$|[?#])/.test(path);
 
 /** The site as visitors see it, from a page of the panel. */
-export const visitorUrl = (hostname: string): string => (hostname === ADMIN_HOST ? `${SITE_URL}/` : '/');
+export const visitorUrl = (hostname: string): string => (hostname === ADMIN_HOST ? `${SITE_URL}/` : './');

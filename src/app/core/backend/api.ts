@@ -7,9 +7,11 @@
  * `ng serve` has no API, so on localhost everything stays in this browser
  * instead (see the local stores). An address under .localhost counts as the
  * real thing, so the server code can be tried on this computer.
+ *
+ * The demo on GitHub Pages (scripts/github-demo.mjs) has no API either.
  */
 export const backendEnabled = (): boolean =>
-  typeof location !== 'undefined' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  typeof location !== 'undefined' && !/^(localhost|127\.0\.0\.1|\[::1\]|[\w-]+\.github\.io)$/.test(location.hostname);
 
 /** `message` is the server's short reason ("wrong", "too-many", "conflict"), which the caller puts into words. */
 export class ApiError extends Error {

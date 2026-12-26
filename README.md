@@ -182,6 +182,15 @@ If two people save at once, the second is told to reload instead of overwriting
 the first. An admin path has to be under `/admin`; `core/site/hosts.ts`,
 `src/index.html` and `public/_redirects` rely on that.
 
+## Demo on GitHub Pages
+
+Every push to `main` publishes a demo at `https://samisen.github.io/apex-developments/`
+(`.github/workflows/demo.yml`; once, choose Settings → Pages → Source: GitHub
+Actions). It has no server: what is changed or sent there stays in that visitor's
+browser, and **no enquiry reaches the team**. Its codes are the repository secrets
+`SITE_PASSWORD` and `ADMIN_PASSWORD`; without them it uses the ones in
+`scripts/gate-key.mjs`. To build it here: `npm run build:demo`.
+
 ## Cloudflare
 
 Nothing is connected yet. The API is in `functions/` with shared code in

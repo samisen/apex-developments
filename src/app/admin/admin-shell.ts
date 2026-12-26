@@ -43,7 +43,7 @@ export class AdminShell {
     { label: 'EN', value: 'en' },
   ];
   protected readonly siteUrl: string;
-  protected readonly editUrl = '/?edit';
+  protected readonly editUrl = './?edit';
 
   constructor() {
     const doc = inject(DOCUMENT);

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, PLATFORM_ID, computed, inject, signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Location, isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -33,7 +33,7 @@ export class App {
   protected readonly adminAuth = inject(AdminAuthService);
 
   /** The admin panel brings its own chrome and its own sign-in. */
-  protected readonly inAdmin = signal(isAdminPath(this.doc.location?.pathname ?? ''));
+  protected readonly inAdmin = signal(isAdminPath(inject(Location).path()));
 
   /** Someone signed in to the panel is past the site's door as well. */
   protected readonly open = computed(() => this.gate.unlocked() || this.adminAuth.signedIn());

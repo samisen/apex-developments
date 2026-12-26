@@ -113,7 +113,7 @@ export class EnquiriesPage {
   protected readonly details = DETAIL_LABELS;
   protected readonly replyTo = replyTo;
   protected readonly whatsapp = whatsappTo;
-  protected readonly plan = planPath;
+  protected readonly plan = (plan: string): string => `.${planPath(plan)}`;
   protected readonly live = this.store.mode === 'cloud';
 
   protected readonly list = signal<Enquiry[] | null>(null);

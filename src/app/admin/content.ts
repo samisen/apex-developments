@@ -30,7 +30,7 @@ interface Row {
         <div class="tools">
           <button nz-button (click)="actions.exportChanges()"><nz-icon nzType="cloud-download" />{{ 'shell.export' | at }}</button>
           <button nz-button (click)="actions.importChanges()"><nz-icon nzType="cloud-upload" />{{ 'shell.import' | at }}</button>
-          <a nz-button nzType="primary" href="/?edit" target="_blank" rel="noopener"><nz-icon nzType="edit" />{{ 'content.editOnSite' | at }}</a>
+          <a nz-button nzType="primary" href="./?edit" target="_blank" rel="noopener"><nz-icon nzType="edit" />{{ 'content.editOnSite' | at }}</a>
         </div>
       </header>
 
